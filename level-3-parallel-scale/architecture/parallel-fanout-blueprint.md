@@ -25,7 +25,7 @@ When a team moves from one developer running one interactive session to multiple
              v
   [4. Independent Gate]      -->  Deterministic gates (comment, diff, prove-red, ledger layout)
                                   + Different-model review (0 medium+ findings)
-                                  + Human PR approval (team repos) or auto-merge (solo/dev)
+                                  + Auto-merge on green review + CI (optional removable human PR gate while a team builds confidence)
                                   + Deployed browser walk + per-unit ledger entry
 ```
 
