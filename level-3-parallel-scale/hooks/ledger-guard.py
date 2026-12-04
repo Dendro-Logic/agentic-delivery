@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Stop hook: keep the per-unit build ledger honest without trapping sessions.
 
 If a session edits substantive product code (configurable via LEDGER_GUARD_PATHS,
@@ -18,12 +17,12 @@ DEFAULT_SUBSTANTIVE = ("/src/", "src/", "migrations/", "/services/", "services/"
 LEDGER_DIR = "_planning/status/"
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 SHELL_TOOLS = {"Bash", "PowerShell"}
-SHELL_WRITE = re.compile(r">>|>\s|\btee\b|\bsed\s+-i\b|python\s*-\s*<<|cat\s*>", re.I)
+SHELL_WRITE = re.compile(r">>|>\s|\btee\b|\bsed\s+-i\b|python\s*-\s*<<|cat\s*>", re.IGNORECASE)
 PATHISH = re.compile(r"[\w./\\-]+")
-HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?^\s*\1\s*$", re.S | re.M)
+HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?^\s*\1\s*$", re.DOTALL | re.MULTILINE)
 WRITE_TARGET = re.compile(
     r"(?:(?<![0-9&])>>?|\btee(?:\s+-a)?|\bsed\s+-i(?:\s+'[^']*'|\s+\"[^\"]*\")?)\s+[\"']?([\w./\\:-]+)",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -38,6 +37,14 @@ def shell_write_targets(cmd: str) -> list[str]:
     return [t for t in WRITE_TARGET.findall(HEREDOC.sub("", cmd)) if not t.startswith("/dev/")]
 
 
+def _parse_json_line(line: str) -> dict | None:
+    try:
+        parsed = json.loads(line)
+    except (json.JSONDecodeError, ValueError):
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
 def evaluate_transcript(transcript_path: str, prefixes: tuple[str, ...] = DEFAULT_SUBSTANTIVE) -> dict | None:
     if not transcript_path or not os.path.exists(transcript_path):
         return None
@@ -50,9 +57,8 @@ def evaluate_transcript(transcript_path: str, prefixes: tuple[str, ...] = DEFAUL
             line = line.strip()
             if not line:
                 continue
-            try:
-                ev = json.loads(line)
-            except Exception:
+            ev = _parse_json_line(line)
+            if ev is None:
                 continue
             msg = ev.get("message") if isinstance(ev.get("message"), dict) else ev
             content = msg.get("content") if isinstance(msg, dict) else None
@@ -99,15 +105,15 @@ def evaluate_transcript(transcript_path: str, prefixes: tuple[str, ...] = DEFAUL
 def main() -> None:
     try:
         data = json.load(sys.stdin)
-    except Exception:
+    except (json.JSONDecodeError, OSError, ValueError):
         sys.exit(0)
 
-    if data.get("stop_hook_active"):
+    if not isinstance(data, dict) or data.get("stop_hook_active"):
         sys.exit(0)
 
     try:
         decision = evaluate_transcript(data.get("transcript_path") or "", substantive_prefixes())
-    except Exception:
+    except (OSError, ValueError):
         sys.exit(0)
 
     if decision:

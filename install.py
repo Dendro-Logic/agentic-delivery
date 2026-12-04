@@ -153,6 +153,7 @@ def uncommitted(repo: Path) -> list[str]:
             ["git", "-C", str(repo), "status", "--porcelain", "--", rel],
             capture_output=True,
             text=True,
+            check=False,
         )
     except OSError as error:
         return [f"git could not run: {error}"]
