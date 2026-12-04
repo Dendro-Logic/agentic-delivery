@@ -255,9 +255,10 @@ function location(f) {
   return `${f.file}:${f.start}-${f.end}`;
 }
 
-function report({ findings }) {
+function report({ findings }, strict = false) {
+  const mode = strict ? 'strict' : 'advisory';
   const lines = findings.map((f) => `  ${location(f)}  ${f.message}`);
-  return `comment-gate (advisory): ${findings.length} finding${findings.length === 1 ? '' : 's'}\n${lines.join('\n')}\n\n${ADVICE}\n`;
+  return `comment-gate (${mode}): ${findings.length} finding${findings.length === 1 ? '' : 's'}\n${lines.join('\n')}\n\n${ADVICE}\n`;
 }
 
 function diffRange(argv, root, base) {
@@ -290,8 +291,12 @@ function main(argv) {
     files = changes(root, diffRange(argv, root, base), paths);
   }
   const result = run(root, files);
-  if (result.findings.length) process.stdout.write(report(result));
+  if (result.findings.length) process.stdout.write(report(result, strict));
   if (result.skipped.length) process.stdout.write(`Not checked:\n${result.skipped.map((s) => `  ${s}`).join('\n')}\n`);
+  if (strict && result.missingTool.length) {
+    process.stderr.write('comment-gate failed under --strict: TypeScript is required to check JS/TS files. Run npm ci in the gates directory.\n');
+    return 3;
+  }
   return strict && result.findings.length ? 1 : 0;
 }
 

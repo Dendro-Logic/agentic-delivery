@@ -1,8 +1,8 @@
-# 00. Overview: why scaffolding beats prompting
+# 00. Overview: why rules and gates beat prompting
 
 Most engineering scepticism about AI coding tools was earned honestly. A vanilla agent session starts blank, guesses at internal conventions, repeats a gotcha the team solved three months ago, weakens a test until it goes green, and reports "done" without ever opening the app.
 
-Swapping one frontier model for another rarely fixes those failure modes. What fixes them is the **scaffolding around the model**: grounded context before planning, deterministic gates that run in code rather than prose, independent second-context review, and real-flow verification.
+Swapping one frontier model for another rarely fixes those failure modes. What fixes them is the **engineering discipline around the model**: grounded context before planning, deterministic gates that run in code rather than prose, independent second-context review, and real-flow verification.
 
 ## Markdown that steers an agent is code
 
@@ -18,7 +18,7 @@ You do not need an autonomous fleet to get real value. Adopt one level, measure 
 
 ## Rooted in proven engineering, not AI hype
 
-None of the discipline behind this blueprint was invented for LLMs. It wires decades of proven software engineering practice into executable agent scaffolding:
+None of the discipline behind this blueprint was invented for LLMs. It wires decades of proven software engineering practice into executable agent rules and checks:
 
 - **Test-Driven Development (Kent Beck)** - red-green-refactor made mechanical with `prove-red.mjs` and frozen acceptance tests.
 - **Domain-Driven Design (Eric Evans, Vaughn Vernon)** - explicit bounded contexts, ubiquitous language, and team-scoped knowledge instead of dumping an entire organisation's history into one prompt.

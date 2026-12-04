@@ -1,51 +1,85 @@
 # Dendro Logic Agentic Delivery Blueprint
 
-**Open engineering methodology, deterministic gates, tested skills, and multi-agent repo patterns for shipping reliable software with coding agents.**
+**Open engineering methodology, deterministic Node gates, tested skills, and multi-agent repo patterns for shipping reliable software with coding agents.**
 
 Authored by Mike McGreal at [Dendro Logic](https://dendro-logic.com/methodology/). Built and refined across both greenfield products and 70+ repository legacy estates.
 
 ## Why this exists
 
-Experienced engineers are right to be sceptical of AI coding tools: vanilla sessions start blind, repeat past mistakes, pass their own weak tests, and quietly ship half-wired features. Changing the model rarely fixes that. Changing the scaffolding around the model does.
+Experienced engineers are right to be sceptical of AI coding tools: vanilla sessions start blind, repeat past mistakes, pass their own weak tests, and quietly ship half-wired features. Changing the model rarely fixes that. Putting real engineering rules, deterministic checks, and independent review around the model does.
 
-This repository packages the working scaffolding into **three depths of adoption** so a team can adopt Level 1 in an hour without buying into Level 3 orchestration on day one:
+This repository packages that setup into **three depths of adoption** so a team can adopt Level 1 in an hour without buying into Level 3 orchestration on day one:
 
-| Level | Adopt in | What you get | Directory |
+| Level | Adopt in | What is runnable out of the box | Directory |
 |---|---|---|---|
-| **Level 1: Repo hygiene & gates** | 1 hour | Cross-harness engineering rules (`.md` + `.mdc`), boring-code pairs, deterministic Node gates (`comment-gate`, `diff-budget`, `prove-red`), thin repo templates, and a team-scope schema | [`level-1-repo-hygiene/`](level-1-repo-hygiene/README.md) |
-| **Level 2: Gated build & hardening** | 1 day | Four tested skills (`refine-unit`, `do-it-right`, `shakedown`, `vetted-doc`) with `routing-eval.jsonl` trigger tests, output contracts, and a cross-platform drift-checking installer (`install.py`) | [`level-2-build-and-hardening/`](level-2-build-and-hardening/README.md) |
-| **Level 3: Parallel scale & memory** | Multi-agent / team scale | Conflict-free per-unit build ledger, capabilities index, CI layout guard, fail-open Stop hook, and the Drawing Office / Yard architecture with institutional memory | [`level-3-parallel-scale/`](level-3-parallel-scale/README.md) |
+| **Level 1: Repo hygiene & gates** | 1 hour | Cross-harness rules (`.md` + `.mdc`), boring-code pairs, deterministic Node gates (`comment-gate`, `diff-budget`, `prove-red`), repo templates, `team-scope.schema.json`, and a drop-in GitHub Actions PR workflow | [`level-1-repo-hygiene/`](level-1-repo-hygiene/README.md) |
+| **Level 2: Gated build & hardening** | 1 day | Four tested skills (`refine-unit`, `do-it-right`, `shakedown`, `vetted-doc`) with `routing-eval.jsonl` trigger tests, Claude Code plugin marketplace support, and a drift-checking installer (`install.py`) | [`level-2-build-and-hardening/`](level-2-build-and-hardening/README.md) |
+| **Level 3: Parallel scale & memory** | Multi-agent / team scale | Runnable conflict-free per-unit ledger scripts, capabilities index, CI layout guard, and fail-open Stop hook, plus the architecture blueprint for institutional memory (Team Brain) and the Drawing Office / Yard planner-builder split | [`level-3-parallel-scale/`](level-3-parallel-scale/README.md) |
+
+> **What is runnable code vs blueprint:** Everything in Level 1, Level 2, and the Level 3 ledger scripts and Stop hook runs directly on your machine and in CI. The Level 3 Team Brain (cross-repo MCP memory server) and Yard dispatcher are published as an architecture blueprint in [`parallel-fanout-blueprint.md`](level-3-parallel-scale/architecture/parallel-fanout-blueprint.md) rather than a hosted daemon.
+
+## Quickstart
+
+### Option A: Install Level 2 skills via the Claude Code marketplace
+
+In Claude Code (2.1.275 or later), install in one step:
+
+```text
+/plugin install agentic-delivery --marketplace Dendro-Logic/agentic-delivery
+```
+
+On earlier Claude Code builds, add the marketplace first and then install:
+
+```text
+/plugin marketplace add Dendro-Logic/agentic-delivery
+/plugin install agentic-delivery@dendro-logic
+```
+
+### Option B: Bootstrap any repository with Level 1 or Level 3
+
+Clone this repo once, then initialise your target repository without overwriting any existing files:
+
+```bash
+git clone https://github.com/Dendro-Logic/agentic-delivery.git
+cd agentic-delivery
+
+# Preview what will be added (Level 1 rules, Node gates, templates, and PR CI workflow)
+python install.py init --repo /path/to/your-repo --level 1 --with-ci --dry-run
+
+# Apply Level 1 (or pass --level 3 to also add per-unit ledger scripts and Stop hook)
+python install.py init --repo /path/to/your-repo --level 1 --with-ci
+
+# Install the TypeScript parser used by comment-gate.mjs
+cd /path/to/your-repo/scripts/agent-gates
+npm ci --no-audit --no-fund
+```
+
+### Option C: Link Level 2 skills directly for Claude Code, Codex, or custom profiles
+
+```bash
+# Default (~/.claude)
+python install.py link
+python install.py check
+
+# Or target another harness / project-local profile
+python install.py link --profile ~/.codex
+python install.py link --profile /path/to/your-repo/.claude
+```
+
+(`install.py` uses directory junctions on Windows and symlinks on macOS/Linux, refuses to overwrite edited local copies, and exits `1` on drift.)
 
 ## Read the handbook
 
-- [00. Overview: why scaffolding beats prompting (and how this compares)](handbook/00-overview.md)
+- [00. Overview: why rules and gates beat prompting (and how this compares)](handbook/00-overview.md)
 - [01. Level 1: Repo hygiene and deterministic gates](handbook/01-level-1-repo-hygiene.md)
 - [02. Level 2: The gated build loop and adversarial shakedown](handbook/02-level-2-gated-build-loop.md)
 - [03. Level 3: Institutional memory, parallel ledgers, and the Yard](handbook/03-level-3-parallel-scale.md)
 - [04. Evaluating primitives: routing evals, model tiers, and fixing the root rule](handbook/04-evaluating-primitives.md)
 
-## Quickstart
-
-### 1. Run the Level 1 gates locally
+## Run the full verification suite on this repo
 
 ```bash
-cd level-1-repo-hygiene/gates
-npm ci --no-audit --no-fund
-node --test comment-gate.test.mjs gates.test.mjs
-```
-
-### 2. Link the Level 2 skills into your agent profile
-
-```bash
-python install.py link
-python install.py check
-```
-
-(`install.py` defaults to `~/.claude`, or pass `--profile /path/to/profile`. It uses directory junctions on Windows and symlinks on macOS/Linux, refuses to overwrite edited local copies, and exits `1` on drift.)
-
-### 3. Run the full verification suite
-
-```bash
+cd level-1-repo-hygiene/gates && npm ci --no-audit --no-fund && cd ../..
 python -m pip install -e ".[dev]"
 node --test level-1-repo-hygiene/gates/comment-gate.test.mjs level-1-repo-hygiene/gates/gates.test.mjs
 node --test tests/ledger.test.mjs

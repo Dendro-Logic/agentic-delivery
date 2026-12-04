@@ -218,3 +218,22 @@ test('hook: says so when TypeScript is missing, so a dead hook does not look lik
   assert.equal(run.status, 0);
   assert.match(run.stdout, /TypeScript is not installed/);
 });
+
+test('cli: --strict exits 3 when TypeScript is missing rather than silently passing', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'comment-gate-strict-nots-'));
+  for (const f of ['comment-gate.mjs', 'paths.mjs']) copyFileSync(join(dirname(gate), f), join(dir, f));
+  const path = join(dir, 'h.ts');
+  writeFileSync(path, THREE_LINE_BLOCK);
+  const run = spawnSync(process.execPath, [join(dir, 'comment-gate.mjs'), '--strict', path], { cwd: dir, encoding: 'utf8' });
+  assert.equal(run.status, 3);
+  assert.match(run.stderr, /TypeScript is required/);
+});
+
+test('cli: --strict labels output as strict rather than advisory', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'comment-gate-strict-label-'));
+  const path = join(dir, 'h.py');
+  writeFileSync(path, `${CODE}\n# one\n# two\n# three\n`);
+  const run = spawnSync(process.execPath, [gate, '--strict', path], { cwd: dir, encoding: 'utf8' });
+  assert.equal(run.status, 1);
+  assert.match(run.stdout, /comment-gate \(strict\):/);
+});

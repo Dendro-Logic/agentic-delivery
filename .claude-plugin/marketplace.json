@@ -1,0 +1,36 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "dendro-logic",
+  "owner": {
+    "name": "Dendro Logic",
+    "email": "hello@dendro-logic.com"
+  },
+  "metadata": {
+    "description": "Open-source agentic delivery skills, deterministic checks, and repo patterns from Dendro Logic.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "agentic-delivery",
+      "description": "Four tested delivery skills (refine-unit, do-it-right, shakedown, vetted-doc) for grounded planning, test-first builds, independent review, and adversarial hardening.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Mike McGreal",
+        "email": "hello@dendro-logic.com"
+      },
+      "homepage": "https://dendro-logic.com/methodology/",
+      "repository": "https://github.com/Dendro-Logic/agentic-delivery",
+      "license": "MIT",
+      "category": "development",
+      "keywords": [
+        "agentic-delivery",
+        "tdd",
+        "code-review",
+        "shakedown",
+        "verification",
+        "skills"
+      ],
+      "source": "./level-2-build-and-hardening"
+    }
+  ]
+}

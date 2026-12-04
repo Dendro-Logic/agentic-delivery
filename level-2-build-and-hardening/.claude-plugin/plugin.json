@@ -1,0 +1,21 @@
+{
+  "name": "agentic-delivery",
+  "version": "1.0.0",
+  "description": "Four tested delivery skills (refine-unit, do-it-right, shakedown, vetted-doc) for grounded planning, test-first builds, independent review, and adversarial hardening.",
+  "author": {
+    "name": "Mike McGreal",
+    "email": "hello@dendro-logic.com",
+    "url": "https://dendro-logic.com"
+  },
+  "homepage": "https://dendro-logic.com/methodology/",
+  "repository": "https://github.com/Dendro-Logic/agentic-delivery",
+  "license": "MIT",
+  "keywords": [
+    "agentic-delivery",
+    "tdd",
+    "code-review",
+    "shakedown",
+    "verification",
+    "skills"
+  ]
+}

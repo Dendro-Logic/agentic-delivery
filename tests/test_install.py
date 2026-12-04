@@ -82,3 +82,33 @@ def test_link_pointing_elsewhere_is_refused(repo: Path, profile: Path, tmp_path:
     install.make_link(other, profile / "skills" / "alpha")
     assert install.link(repo, profile) == 1
     assert install.link_target(profile / "skills" / "alpha") == Path(os.path.realpath(other))
+
+
+def test_init_level_1_bootstraps_without_overwriting(tmp_path: Path) -> None:
+    target = tmp_path / "user-app"
+    target.mkdir()
+    (target / "CLAUDE.md").write_text("# My custom instructions\n", encoding="utf-8")
+
+    assert install.init_repo(install.REPO, target, level=1, with_ci=True, dry_run=True) == 0
+    assert not (target / "scripts" / "agent-gates" / "comment-gate.mjs").exists()
+
+    assert install.init_repo(install.REPO, target, level=1, with_ci=True, dry_run=False) == 0
+    assert (target / "CLAUDE.md").read_text(encoding="utf-8") == "# My custom instructions\n"
+    assert (target / "AGENTS.md").is_file()
+    assert (target / "docs" / "agent-rules" / "engineering-rules.md").is_file()
+    assert (target / ".cursor" / "rules" / "engineering-rules.mdc").is_file()
+    assert (target / "scripts" / "agent-gates" / "comment-gate.mjs").is_file()
+    assert (target / ".github" / "workflows" / "agentic-gates.yml").is_file()
+
+
+def test_init_level_3_adds_ledger_scripts_hook_and_dirs(tmp_path: Path) -> None:
+    target = tmp_path / "team-app"
+    target.mkdir()
+    assert install.init_repo(install.REPO, target, level=3) == 0
+    assert (target / "scripts" / "build-ledger.mjs").is_file()
+    assert (target / "scripts" / "build-capabilities.mjs").is_file()
+    assert (target / "scripts" / "check-ledger-layout.mjs").is_file()
+    assert (target / ".claude" / "hooks" / "ledger-guard.py").is_file()
+    assert (target / "_planning" / "PLATFORM-CAPABILITIES.md").is_file()
+    assert (target / "_planning" / "status" / "units" / ".gitkeep").is_file()
+    assert (target / "_planning" / "capabilities" / ".gitkeep").is_file()

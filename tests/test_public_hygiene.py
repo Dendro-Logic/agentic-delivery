@@ -4,6 +4,7 @@ Fails CI if any tracked file leaks personal paths, private infrastructure,
 or violates Dendro Logic's punctuation and prose conventions.
 """
 
+import json
 import re
 from pathlib import Path
 
@@ -92,3 +93,17 @@ def test_prose_has_no_banned_ai_phrases() -> None:
         for match in BANNED_AI_PHRASES.finditer(text):
             hits.append(f"{path.relative_to(REPO_ROOT).as_posix()}: {match.group(0)}")
     assert not hits, "Banned AI phrase found in prose:\n" + "\n".join(hits)
+
+
+def test_claude_plugin_and_marketplace_manifests_stay_in_sync() -> None:
+    marketplace = json.loads((REPO_ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+    assert marketplace["name"] == "dendro-logic"
+    plugins = marketplace["plugins"]
+    assert len(plugins) == 1
+    entry = plugins[0]
+    plugin_root = (REPO_ROOT / entry["source"]).resolve()
+    assert plugin_root.is_dir(), f"Missing plugin source directory: {entry['source']}"
+    manifest = json.loads((plugin_root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    assert manifest["name"] == entry["name"]
+    assert manifest["version"] == entry["version"]
+    assert (plugin_root / ".claude-plugin" / "icon.png").is_file()

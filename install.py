@@ -1,4 +1,4 @@
-"""Link this repository's Level 2 skills into an agent profile, check for drift, or undo the links."""
+"""Install Level 2 skills into an agent profile, check for drift, or bootstrap a repo with Level 1/3."""
 
 import argparse
 import hashlib
@@ -197,13 +197,94 @@ def unlink(repo: Path, profile: Path) -> int:
     return 1 if failed else 0
 
 
+LEVEL_1_FILES: tuple[tuple[str, str], ...] = (
+    ("level-1-repo-hygiene/rules/engineering-rules.md", "docs/agent-rules/engineering-rules.md"),
+    ("level-1-repo-hygiene/rules/write-it-boring.md", "docs/agent-rules/write-it-boring.md"),
+    ("level-1-repo-hygiene/rules/engineering-rules.mdc", ".cursor/rules/engineering-rules.mdc"),
+    ("level-1-repo-hygiene/templates/CLAUDE.md.template", "CLAUDE.md"),
+    ("level-1-repo-hygiene/templates/AGENTS.md.template", "AGENTS.md"),
+    ("level-1-repo-hygiene/gates/comment-gate.mjs", "scripts/agent-gates/comment-gate.mjs"),
+    ("level-1-repo-hygiene/gates/diff-budget.mjs", "scripts/agent-gates/diff-budget.mjs"),
+    ("level-1-repo-hygiene/gates/prove-red.mjs", "scripts/agent-gates/prove-red.mjs"),
+    ("level-1-repo-hygiene/gates/paths.mjs", "scripts/agent-gates/paths.mjs"),
+    ("level-1-repo-hygiene/gates/package.json", "scripts/agent-gates/package.json"),
+    ("level-1-repo-hygiene/gates/package-lock.json", "scripts/agent-gates/package-lock.json"),
+)
+LEVEL_1_CI = ("level-1-repo-hygiene/templates/agentic-gates.yml", ".github/workflows/agentic-gates.yml")
+LEVEL_3_FILES: tuple[tuple[str, str], ...] = (
+    ("level-3-parallel-scale/scripts/build-ledger.mjs", "scripts/build-ledger.mjs"),
+    ("level-3-parallel-scale/scripts/build-capabilities.mjs", "scripts/build-capabilities.mjs"),
+    ("level-3-parallel-scale/scripts/check-ledger-layout.mjs", "scripts/check-ledger-layout.mjs"),
+    ("level-3-parallel-scale/hooks/ledger-guard.py", ".claude/hooks/ledger-guard.py"),
+    ("level-3-parallel-scale/templates/PLATFORM-CAPABILITIES.md", "_planning/PLATFORM-CAPABILITIES.md"),
+)
+LEVEL_3_DIRS: tuple[str, ...] = ("_planning/status/units", "_planning/capabilities")
+
+
+def init_repo(repo: Path, target: Path, level: int = 1, with_ci: bool = False, dry_run: bool = False) -> int:
+    if not target.is_dir():
+        print(f"error: target repository folder does not exist: {target}")
+        return 1
+    files = list(LEVEL_1_FILES)
+    if with_ci:
+        files.append(LEVEL_1_CI)
+    if level >= 3:
+        files.extend(LEVEL_3_FILES)
+
+    for src_rel, dst_rel in files:
+        src = repo / src_rel
+        dst = target / dst_rel
+        if dst.exists():
+            print(f"skip     {dst_rel} (already exists)")
+            continue
+        if dry_run:
+            print(f"would    {dst_rel}")
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        print(f"create   {dst_rel}")
+
+    if level >= 3:
+        for dir_rel in LEVEL_3_DIRS:
+            keep = target / dir_rel / ".gitkeep"
+            if keep.exists() or (target / dir_rel).is_dir() and any((target / dir_rel).iterdir()):
+                print(f"skip     {dir_rel}/ (already exists)")
+                continue
+            if dry_run:
+                print(f"would    {dir_rel}/.gitkeep")
+                continue
+            keep.parent.mkdir(parents=True, exist_ok=True)
+            keep.write_text("", encoding="utf-8")
+            print(f"create   {dir_rel}/.gitkeep")
+
+    if not dry_run:
+        print("\nNext steps:")
+        print("  1. cd scripts/agent-gates && npm ci --no-audit --no-fund")
+        print("  2. Edit CLAUDE.md and AGENTS.md with your service's real commands and directory map.")
+        if level >= 3:
+            py_cmd = "python" if os.name == "nt" else "python3"
+            print(
+                f"  3. Wire .claude/hooks/ledger-guard.py ({py_cmd} .claude/hooks/ledger-guard.py) "
+                "as a Stop hook in .claude/settings.json."
+            )
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["link", "check", "unlink"])
+    parser.add_argument("command", choices=["link", "check", "unlink", "init"])
     default = os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"
     parser.add_argument("--profile", type=Path, default=Path(default), help="profile folder, default ~/.claude")
     parser.add_argument("--existing-only", action="store_true", help="link: never add a skill the profile lacks")
+    parser.add_argument("--repo", type=Path, help="init: target repository folder to bootstrap")
+    parser.add_argument("--level", type=int, choices=[1, 3], default=1, help="init: adoption level (1 or 3)")
+    parser.add_argument("--with-ci", action="store_true", help="init: also add .github/workflows/agentic-gates.yml")
+    parser.add_argument("--dry-run", action="store_true", help="init: show files that would be created without writing")
     args = parser.parse_args()
+    if args.command == "init":
+        if args.repo is None:
+            parser.error("init requires --repo <path>")
+        return init_repo(REPO, args.repo.expanduser().resolve(), level=args.level, with_ci=args.with_ci, dry_run=args.dry_run)
     profile = args.profile.expanduser()
     if args.command == "link":
         return link(REPO, profile, args.existing_only)
