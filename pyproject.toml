@@ -1,0 +1,16 @@
+[project]
+name = "dendro-agentic-delivery"
+version = "0.1.0"
+description = "Dendro Logic's open agentic delivery blueprint: adoption-depth rules, deterministic gates, tested skills, and multi-agent repo patterns."
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.6,<1"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"

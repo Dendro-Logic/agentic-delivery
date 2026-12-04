@@ -1,0 +1,10 @@
+{"prompt": "Build the invoice CSV export endpoint and follow the loop", "expected": true}
+{"prompt": "Fix the permission check bug on /api/orgs and do it right", "expected": true}
+{"prompt": "Implement webhook retry backoff with failing tests first", "expected": true}
+{"prompt": "Optimise the slow dashboard query and verify the change end to end", "expected": true}
+{"prompt": "Add a rate-limit middleware component to the API gateway", "expected": true}
+{"prompt": "Run the 13 step loop to build the password reset flow", "expected": true}
+{"prompt": "Run a shakedown on the already deployed billing portal", "expected": false}
+{"prompt": "Refine this epic into build-ready units for approval", "expected": false}
+{"prompt": "Vet this customer release notes email before I send it", "expected": false}
+{"prompt": "Summarise the open pull requests in this repo", "expected": false}

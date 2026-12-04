@@ -1,0 +1,34 @@
+{
+  "team_scope_version": "1.0.0",
+  "team": "payments-core",
+  "product_scopes": {
+    "billing": ["BILL", "INV"]
+  },
+  "allowed_repos": [
+    {
+      "owner": "acme-corp",
+      "repo": "billing-api",
+      "purpose": "Public billing API and webhook handlers"
+    },
+    {
+      "owner": "acme-corp",
+      "repo": "billing-web",
+      "purpose": "Customer invoice portal"
+    }
+  ],
+  "knowledge_sources": {
+    "repository_paths": ["docs/decisions/", "docs/gotchas/"],
+    "memory_scopes": ["billing"]
+  },
+  "allowed_channels": {
+    "team-dev": "C01EXAMPLE01"
+  },
+  "verification": {
+    "environments": {
+      "dev": "https://dev.billing.example.com",
+      "uat": "https://uat.billing.example.com"
+    },
+    "e2e_repo": "acme-corp/billing-e2e",
+    "atlas_doc": "docs/verification-atlas.md"
+  }
+}

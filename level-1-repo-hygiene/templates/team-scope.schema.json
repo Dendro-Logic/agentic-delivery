@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dendro-Logic/agentic-delivery/level-1-repo-hygiene/templates/team-scope.schema.json",
+  "title": "Team scope contract",
+  "description": "Declares one team's repositories, issue tracker projects, channels, and knowledge paths so shared skills stay team-agnostic. A scope is a filter on what a skill reads, never a permission grant.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["team_scope_version", "team", "product_scopes", "allowed_repos", "knowledge_sources"],
+  "properties": {
+    "team_scope_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "team": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "product_scopes": {
+      "description": "Map of product slug to issue-tracker project keys.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }
+      }
+    },
+    "allowed_repos": {
+      "description": "Repositories a skill may read or target for this team.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["owner", "repo"],
+        "properties": {
+          "owner": { "type": "string", "minLength": 1 },
+          "repo": { "type": "string", "minLength": 1 },
+          "purpose": { "type": "string" }
+        }
+      }
+    },
+    "knowledge_sources": {
+      "description": "Where this team's ADRs, gotchas, and brain/wiki scopes live.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository_paths"],
+      "properties": {
+        "repository_paths": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "memory_scopes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "allowed_channels": {
+      "description": "Optional map of channel alias to chat channel ID.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "verification": {
+      "description": "Optional deployed environments and E2E repository pointers for verification skills.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "environments": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "format": "uri" }
+        },
+        "e2e_repo": { "type": "string", "minLength": 1 },
+        "atlas_doc": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

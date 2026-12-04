@@ -1,0 +1,30 @@
+# <Service Name> - agent instructions
+
+Short, high-signal pointer that survives session compaction. Keep this file under 100 lines. Deep detail belongs in linked reference files or your team brain, not pasted inline here.
+
+## What this repo owns
+- One-sentence description of what this service does, its runtime, and its deployment target.
+- Upstream services it consumes and downstream consumers that depend on its API.
+
+## Toolchain and commands
+- Package manager / runtime version (e.g. `pnpm@10`, Node 24, Python 3.12).
+- Install: `<command>`
+- Focused test: `<command>`
+- Type-check and lint: `<command>`
+- Build: `<command>`
+
+## Canonical pointers (read before proposing or changing)
+- Always-on engineering rules: `@docs/agent-rules/engineering-rules.md`
+- What already exists (check before proposing new work): `_planning/PLATFORM-CAPABILITIES.md`
+- Shipped work ledger: `_planning/status/units/` (run `npm run ledger`)
+- Architecture decisions and known gotchas: `docs/decisions/` and `docs/gotchas/`
+
+## Directory map (the parts that matter)
+| Path | Responsibility |
+|---|---|
+| `src/api/` | Public HTTP / GraphQL handlers and schema contracts |
+| `src/domain/` | Pure business logic, zero transport or DB dependencies |
+| `tests/` | Unit and integration tests |
+
+## Known traps (things an agent will get wrong without being told)
+- Name real, non-obvious traps here with a pointer to the file or test that proves them. Remove entries once fixed in code or enforced by a linter.

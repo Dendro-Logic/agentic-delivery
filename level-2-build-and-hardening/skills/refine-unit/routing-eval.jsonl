@@ -1,0 +1,10 @@
+{"prompt": "Refine this epic spec into build-ready units for our agents", "expected": true}
+{"prompt": "Break down the billing migration plan into reviewable PR-sized units", "expected": true}
+{"prompt": "Groom docs/plans/search-v2.md and propose a fact ledger and breakdown seams", "expected": true}
+{"prompt": "Slice this oversized ticket into vertical features with complexity and blast radius", "expected": true}
+{"prompt": "Run refine-unit on our new webhooks epic before we dispatch builders", "expected": true}
+{"prompt": "Turn this rough architecture plan into concrete units for signoff", "expected": true}
+{"prompt": "Implement the webhook retry fix and run the E2E suite", "expected": false}
+{"prompt": "Shake down the staging app to find broken screens", "expected": false}
+{"prompt": "Vet this client changelog before I email it", "expected": false}
+{"prompt": "Explain how JavaScript event loops work", "expected": false}

@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install gate dependencies (TypeScript parser for comment gate)
+        working-directory: level-1-repo-hygiene/gates
+        run: npm ci --no-audit --no-fund
+
+      - name: Run Level 1 deterministic gate tests
+        working-directory: level-1-repo-hygiene/gates
+        run: node --test comment-gate.test.mjs gates.test.mjs
+
+      - name: Run Level 3 ledger and capabilities tests
+        run: node --test tests/ledger.test.mjs
+
+      - name: Install Python dev tools
+        run: python -m pip install -e ".[dev]"
+
+      - name: Lint Python
+        run: python -m ruff check install.py level-3-parallel-scale/hooks tests
+
+      - name: Run installer, skill authoring, hygiene, and E2E smoke tests
+        run: python -m pytest -v

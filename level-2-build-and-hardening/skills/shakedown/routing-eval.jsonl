@@ -1,0 +1,10 @@
+{"prompt": "Run a shakedown on the billing portal before we open beta", "expected": true}
+{"prompt": "Shake this app down and find any fabricated dashboards or dead buttons", "expected": true}
+{"prompt": "Harden the onboarding flow and stress-test tenant isolation", "expected": true}
+{"prompt": "Vet the app end-to-end and tell me if it is actually solid", "expected": true}
+{"prompt": "Find duplicate agent-built code and half-wired panels across the admin area", "expected": true}
+{"prompt": "Do a quick adversarial pass over the new checkout surface", "expected": true}
+{"prompt": "Build a new CSV export endpoint for invoices", "expected": false}
+{"prompt": "Break this epic into smaller tickets for the sprint", "expected": false}
+{"prompt": "Vet the release notes email before I send it to customers", "expected": false}
+{"prompt": "Fix the typo in README.md", "expected": false}

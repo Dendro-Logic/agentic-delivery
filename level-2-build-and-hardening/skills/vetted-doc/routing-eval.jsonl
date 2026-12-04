@@ -1,0 +1,10 @@
+{"prompt": "Vet this release changelog against merged PRs before I send it to the client", "expected": true}
+{"prompt": "Prove every line of our Q4 decisions doc before the leadership review", "expected": true}
+{"prompt": "Draft a client status update and build a claim vet table for it", "expected": true}
+{"prompt": "Check this proposal before I send it so there are no stale open questions", "expected": true}
+{"prompt": "Run vetted-doc on the partner What's New release notes", "expected": true}
+{"prompt": "Verify every number and live-status claim in this executive brief", "expected": true}
+{"prompt": "Implement the password reset endpoint with tests", "expected": false}
+{"prompt": "Run a shakedown over the deployed dashboard", "expected": false}
+{"prompt": "Break this epic into buildable units", "expected": false}
+{"prompt": "Fix the ESLint warning in src/utils.ts", "expected": false}

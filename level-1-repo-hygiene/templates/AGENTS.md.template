@@ -1,0 +1,15 @@
+# AGENTS.md - <Service Name>
+
+Cross-harness entry point for AI coding agents (Codex, Cursor, Copilot, OpenCode, Claude Code).
+Keep one canonical source of rules and point every harness at it rather than maintaining duplicate prose.
+
+## Canonical rules
+- Engineering rules: `docs/agent-rules/engineering-rules.md`
+- Write-it-boring examples: `docs/agent-rules/write-it-boring.md`
+- Project pointers and traps: `CLAUDE.md`
+
+## Local verification gates
+Run before opening a pull request:
+- Comment discipline: `node gates/comment-gate.mjs --base origin/main`
+- Diff size and test ratio: `node gates/diff-budget.mjs --base origin/main`
+- Failing-test proof: `node gates/prove-red.mjs --base origin/main --cmd "<your test command> {files}"`
