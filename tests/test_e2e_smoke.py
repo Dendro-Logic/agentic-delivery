@@ -1,5 +1,6 @@
 """End-to-end smoke proof across all three adoption levels in a fresh sample repo."""
 
+import shlex
 import shutil
 import subprocess
 import sys
@@ -139,10 +140,13 @@ def test_adoption_pull_request_passes_the_gates_it_installs(tmp_path: Path) -> N
     assert run([*git, "commit", "-m", "chore: adopt agentic gates"], service).returncode == 0
     shutil.copytree(GATES_DIR / "node_modules", service / "scripts" / "agent-gates" / "node_modules")
 
-    for cmd in (
-        ["node", "scripts/agent-gates/comment-gate.mjs", "--base", "main", "--strict"],
-        ["node", "scripts/agent-gates/diff-budget.mjs", "--base", "main"],
-        ["node", "scripts/check-ledger-layout.mjs", "--base", "main"],
-    ):
-        result = run(cmd, service)
-        assert result.returncode == 0, f"{cmd[1]}: {result.stdout}{result.stderr}"
+    workflow = (service / ".github" / "workflows" / "agentic-gates.yml").read_text(encoding="utf-8")
+    commands = [
+        shlex.split(line.split("node ", 1)[1].replace('"origin/$BASE_REF"', "main"))
+        for line in workflow.splitlines()
+        if "node scripts/" in line and not line.lstrip().startswith("#")
+    ]
+    assert len(commands) == 3, workflow
+    for args in commands:
+        result = run(["node", *args], service)
+        assert result.returncode == 0, f"{args[0]}: {result.stdout}{result.stderr}"

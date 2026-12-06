@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, extname, isAbsolute, join, relative } from 'node:path';
 import process from 'node:process';
@@ -240,7 +240,8 @@ function hookTargets(input) {
 function run(root, files) {
   const results = Object.entries(files).map(([file, added]) => {
     const full = isAbsolute(file) ? file : join(root, file);
-    if (!statSync(full, { throwIfNoEntry: false })?.isFile()) return { findings: [], skipped: `${file}: not checked, not a regular file` };
+    const notRegular = lstatSync(full, { throwIfNoEntry: false }) && !statSync(full, { throwIfNoEntry: false })?.isFile();
+    if (notRegular) return { findings: [], skipped: `${file}: not checked, not a regular file` };
     return analyse(file, readFileSync(full, 'utf8'), added, root);
   });
   return {

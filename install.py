@@ -223,10 +223,22 @@ GATES_IGNORE = "scripts/agent-gates/node_modules/"
 IGNORES_NODE_MODULES = {"node_modules", "node_modules/", "**/node_modules", "**/node_modules/", GATES_IGNORE}
 
 
+def already_ignored(target: Path, text: str) -> bool:
+    probe = subprocess.run(
+        ["git", "check-ignore", "-q", "--no-index", f"{GATES_IGNORE}package"],
+        cwd=target,
+        capture_output=True,
+        check=False,
+    )
+    if probe.returncode in (0, 1):
+        return probe.returncode == 0
+    return any(line.strip() in IGNORES_NODE_MODULES for line in text.splitlines())
+
+
 def ignore_gate_dependencies(target: Path, dry_run: bool) -> None:
     path = target / ".gitignore"
     text = path.read_text(encoding="utf-8") if path.exists() else ""
-    if any(line.strip() in IGNORES_NODE_MODULES for line in text.splitlines()):
+    if already_ignored(target, text):
         return
     if dry_run:
         print(f"would    add {GATES_IGNORE} to .gitignore")

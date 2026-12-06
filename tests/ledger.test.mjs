@@ -121,3 +121,9 @@ test('scripts still run when reached through a symlinked or junctioned folder', 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+test('scripts can be imported from node -e with a non-file argument', () => {
+  for (const name of ['build-ledger', 'build-capabilities', 'check-ledger-layout']) {
+    const url = new URL(`../level-3-parallel-scale/scripts/${name}.mjs`, import.meta.url).href;
+    execFileSync('node', ['-e', `await import(${JSON.stringify(url)})`, '--input-type=module', 'not-a-file'], { encoding: 'utf8' });
+  }
+});

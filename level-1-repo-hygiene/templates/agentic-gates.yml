@@ -24,7 +24,7 @@ jobs:
       - name: Comment gate (strict)
         run: node scripts/agent-gates/comment-gate.mjs --base "origin/$BASE_REF" --strict
 
-      - name: Diff budget (reports size, never fails)
+      - name: Diff budget (reports size, no enforced limit)
         run: node scripts/agent-gates/diff-budget.mjs --base "origin/$BASE_REF"
 
       - name: Ledger layout guard (Level 3, runs if installed)

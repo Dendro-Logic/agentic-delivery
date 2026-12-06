@@ -47,6 +47,7 @@ test('diff-budget passes a small change and ignores tests', () => {
   const out = run('diff-budget.mjs', ['--base', 'main'], r.dir);
   assert.equal(out.status, 0, out.stdout + out.stderr);
   assert.match(out.stdout, /50 production lines/);
+  assert.match(out.stdout, /Nothing acts on this total/);
 });
 
 test('diff-budget counts untracked files and deletions, and --enforce fails over --max', () => {
@@ -60,7 +61,7 @@ test('diff-budget counts untracked files and deletions, and --enforce fails over
   assert.match(out.stdout, /350 production lines changed \(enforced limit 300\)/);
   assert.match(out.stdout, /src\/new\.py/);
   assert.match(out.stdout, /Over the limit this repo's contribution rules set\. Do not raise the limit to pass\./);
-  assert.doesNotMatch(out.stdout, /slice|split/i);
+  assert.doesNotMatch(out.stdout, /slice|split|Nothing acts on this total/i);
 });
 
 function sized(n, args = []) {
@@ -312,6 +313,12 @@ test('comment-gate skips an untracked nested repository instead of failing', () 
   assert.match(out.stdout, /vendor\/lib\/: not checked, not a regular file/);
 });
 
+test('comment-gate --strict still fails on a file that does not exist', () => {
+  const r = repo();
+  const out = run('comment-gate.mjs', ['--strict', 'no-such-file.ts'], r.dir);
+  assert.equal(out.status, 3, out.stdout + out.stderr);
+});
+
 test('diff-budget skips a dangling untracked symlink instead of failing', (t) => {
   const r = repo();
   r.write('a.ts', 'x\n');
@@ -328,13 +335,4 @@ test('diff-budget skips a dangling untracked symlink instead of failing', (t) =>
 
 test('paths: Cursor rule files are docs, not production', () => {
   assert.ok(!isProduction('.cursor/rules/engineering-rules.mdc'));
-});
-
-test('diff-budget only says nothing acts on the total when it is advisory', () => {
-  const r = repo();
-  r.write('a.ts', 'x\n');
-  r.commit('base');
-  r.write('src/b.ts', lines(5));
-  assert.match(run('diff-budget.mjs', [], r.dir).stdout, /Nothing acts on this total/);
-  assert.doesNotMatch(run('diff-budget.mjs', ['--enforce', '--max', '300'], r.dir).stdout, /Nothing acts on this total/);
 });

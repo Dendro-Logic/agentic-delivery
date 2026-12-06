@@ -1,4 +1,5 @@
 import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -130,3 +131,11 @@ def test_init_leaves_gitignore_alone_when_node_modules_is_already_ignored(tmp_pa
     (target / ".gitignore").write_text("node_modules/\n", encoding="utf-8")
     assert install.init_repo(install.REPO, target, level=1) == 0
     assert (target / ".gitignore").read_text(encoding="utf-8") == "node_modules/\n"
+
+def test_init_asks_git_when_a_later_rule_re_includes_the_gate_dependencies(tmp_path: Path) -> None:
+    target = tmp_path / "svc"
+    target.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=target, check=True)
+    (target / ".gitignore").write_text("node_modules/\n!scripts/agent-gates/node_modules/\n", encoding="utf-8")
+    assert install.init_repo(install.REPO, target, level=1) == 0
+    assert (target / ".gitignore").read_text(encoding="utf-8").splitlines()[-1] == "scripts/agent-gates/node_modules/"

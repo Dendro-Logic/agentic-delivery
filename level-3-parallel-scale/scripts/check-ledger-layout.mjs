@@ -3,7 +3,7 @@
 // Against a base ref, a branch must not append entries to the frozen shared index files.
 
 import { execFileSync } from 'node:child_process';
-import { realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { FROZEN as CAPABILITIES, FROZEN_MARKER, readRows, rowPath, ROWS_DIR } from './build-capabilities.mjs';
 import { readUnits, UNITS_DIR } from './build-ledger.mjs';
@@ -111,4 +111,5 @@ function main() {
   console.log(`check-ledger-layout: ok${base ? ` (checked against ${base})` : ''}`);
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) main();
+const entry = process.argv[1];
+if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) main();
