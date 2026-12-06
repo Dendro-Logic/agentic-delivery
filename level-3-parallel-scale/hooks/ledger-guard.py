@@ -1,11 +1,6 @@
-"""Stop hook: keep the per-unit build ledger honest without trapping sessions.
-
-If a session edits substantive product code (configurable via LEDGER_GUARD_PATHS,
-defaulting to src/, migrations/, services/) but never writes a ledger entry under
-_planning/status/, block the stop ONCE. On the second stop (`stop_hook_active`),
-always allow the session to finish so pure investigations or reverts never loop.
-
-Fail-open everywhere: any parsing or IO error exits 0.
+"""Stop hook: block a stop once when product code (LEDGER_GUARD_PATHS) changed but no
+ledger entry was written under _planning/status/. The second stop always passes, so
+investigations and reverts never loop. Any parsing or IO error exits 0.
 """
 
 import json

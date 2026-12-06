@@ -13,13 +13,7 @@ Adopt this layer once Level 1 rules and gates are in place. It turns ad-hoc prom
 
 ## Install via the Claude Code plugin marketplace
 
-On Claude Code 2.1.275 or later:
-
-```text
-/plugin install agentic-delivery --marketplace Dendro-Logic/agentic-delivery
-```
-
-On earlier Claude Code builds:
+In Claude Code, add the marketplace and then install:
 
 ```text
 /plugin marketplace add Dendro-Logic/agentic-delivery

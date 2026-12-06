@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -299,4 +299,42 @@ test('paths: git runs in a directory and argValue reads the next argument', () =
   assert.equal(git(r.dir, ['rev-parse', '--is-inside-work-tree']).trim(), 'true');
   assert.equal(argValue(['--max', '5'], 0), '5');
   assert.throws(() => argValue(['--max'], 0), /--max needs a value/);
+});
+
+test('comment-gate skips an untracked nested repository instead of failing', () => {
+  const r = repo();
+  r.write('a.ts', 'x\n');
+  r.commit('base');
+  r.write('vendor/lib/a.ts', 'y\n');
+  execFileSync('git', ['init', '-q'], { cwd: join(r.dir, 'vendor/lib') });
+  const out = run('comment-gate.mjs', ['--strict'], r.dir);
+  assert.equal(out.status, 0, out.stdout + out.stderr);
+  assert.match(out.stdout, /vendor\/lib\/: not checked, not a regular file/);
+});
+
+test('diff-budget skips a dangling untracked symlink instead of failing', (t) => {
+  const r = repo();
+  r.write('a.ts', 'x\n');
+  r.commit('base');
+  try {
+    symlinkSync(join(r.dir, 'missing.ts'), join(r.dir, 'link.ts'));
+  } catch {
+    t.skip('symlinks need extra rights on this machine');
+    return;
+  }
+  const out = run('diff-budget.mjs', [], r.dir);
+  assert.equal(out.status, 0, out.stdout + out.stderr);
+});
+
+test('paths: Cursor rule files are docs, not production', () => {
+  assert.ok(!isProduction('.cursor/rules/engineering-rules.mdc'));
+});
+
+test('diff-budget only says nothing acts on the total when it is advisory', () => {
+  const r = repo();
+  r.write('a.ts', 'x\n');
+  r.commit('base');
+  r.write('src/b.ts', lines(5));
+  assert.match(run('diff-budget.mjs', [], r.dir).stdout, /Nothing acts on this total/);
+  assert.doesNotMatch(run('diff-budget.mjs', ['--enforce', '--max', '300'], r.dir).stdout, /Nothing acts on this total/);
 });

@@ -14,7 +14,7 @@ Treat agent instructions, skills, and gates as executable production code. Every
 ## Running checks locally
 
 ```bash
-cd level-1-repo-hygiene/gates && npm install --no-audit --no-fund && cd ../..
+cd level-1-repo-hygiene/gates && npm ci --no-audit --no-fund && cd ../..
 node --test level-1-repo-hygiene/gates/comment-gate.test.mjs level-1-repo-hygiene/gates/gates.test.mjs
 node --test tests/ledger.test.mjs
 python -m ruff check install.py level-3-parallel-scale/hooks tests

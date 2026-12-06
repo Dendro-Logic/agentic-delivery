@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -100,6 +100,23 @@ test('checkLayout fails when a branch appends to frozen shared index files', () 
     assert.equal(problems.length, 2);
     assert.ok(problems.some((p) => p.includes('IMPLEMENTATION-STATUS.md is frozen')));
     assert.ok(problems.some((p) => p.includes('PLATFORM-CAPABILITIES.md is frozen')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('scripts still run when reached through a symlinked or junctioned folder', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ledger-link-'));
+  try {
+    const link = join(dir, 'scripts');
+    symlinkSync(join(import.meta.dirname, '../level-3-parallel-scale/scripts'), link, 'junction');
+    const { dir: repo } = makeGitRepo();
+    try {
+      const out = execFileSync('node', [join(link, 'build-ledger.mjs'), '--json', '--root', repo], { encoding: 'utf8' });
+      assert.match(out, /first-unit/);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

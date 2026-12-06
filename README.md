@@ -22,13 +22,7 @@ This repository packages that setup into **three depths of adoption** so a team 
 
 ### Option A: Install Level 2 skills via the Claude Code marketplace
 
-In Claude Code (2.1.275 or later), install in one step:
-
-```text
-/plugin install agentic-delivery --marketplace Dendro-Logic/agentic-delivery
-```
-
-On earlier Claude Code builds, add the marketplace first and then install:
+In Claude Code, add the marketplace and then install:
 
 ```text
 /plugin marketplace add Dendro-Logic/agentic-delivery

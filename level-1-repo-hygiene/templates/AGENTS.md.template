@@ -10,6 +10,6 @@ Keep one canonical source of rules and point every harness at it rather than mai
 
 ## Local verification gates
 Run before opening a pull request:
-- Comment discipline: `node gates/comment-gate.mjs --base origin/main`
-- Diff size and test ratio: `node gates/diff-budget.mjs --base origin/main`
-- Failing-test proof: `node gates/prove-red.mjs --base origin/main --cmd "<your test command> {files}"`
+- Comment discipline: `node scripts/agent-gates/comment-gate.mjs --base origin/main`
+- Diff size and test ratio: `node scripts/agent-gates/diff-budget.mjs --base origin/main`
+- Failing-test proof: `node scripts/agent-gates/prove-red.mjs --base origin/main --cmd "<your test command> {files}"`

@@ -112,3 +112,21 @@ def test_init_level_3_adds_ledger_scripts_hook_and_dirs(tmp_path: Path) -> None:
     assert (target / "_planning" / "PLATFORM-CAPABILITIES.md").is_file()
     assert (target / "_planning" / "status" / "units" / ".gitkeep").is_file()
     assert (target / "_planning" / "capabilities" / ".gitkeep").is_file()
+
+
+def test_init_ignores_the_gate_dependencies_once(tmp_path: Path) -> None:
+    target = tmp_path / "svc"
+    target.mkdir()
+    (target / ".gitignore").write_text("/dist", encoding="utf-8")
+    assert install.init_repo(install.REPO, target, level=1) == 0
+    assert install.init_repo(install.REPO, target, level=1) == 0
+    lines = (target / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert lines == ["/dist", "scripts/agent-gates/node_modules/"]
+
+
+def test_init_leaves_gitignore_alone_when_node_modules_is_already_ignored(tmp_path: Path) -> None:
+    target = tmp_path / "svc"
+    target.mkdir()
+    (target / ".gitignore").write_text("node_modules/\n", encoding="utf-8")
+    assert install.init_repo(install.REPO, target, level=1) == 0
+    assert (target / ".gitignore").read_text(encoding="utf-8") == "node_modules/\n"

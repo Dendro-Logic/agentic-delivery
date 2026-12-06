@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, extname, isAbsolute, join, relative } from 'node:path';
 import process from 'node:process';
@@ -15,7 +15,7 @@ const PRAGMA =
 const ADVICE =
   'Revise each one now. Delete the comment if the code already says it, or cut it to the one non-obvious reason, in 2 lines or fewer. ' +
   'Reasoning about the change goes in the commit message or PR description. Keep a comment as it is only if cutting it would lose a ' +
-  'reason the code cannot show, and say which one and why in your reply. How to write comments: level-1-repo-hygiene/rules/engineering-rules.md, section 4.';
+  'reason the code cannot show, and say which one and why in your reply. How to write comments: engineering-rules.md, section 4 (docs/agent-rules/ once installed).';
 
 function loadTypeScript(from) {
   for (const base of [join(from, 'noop.js'), import.meta.url]) {
@@ -240,6 +240,7 @@ function hookTargets(input) {
 function run(root, files) {
   const results = Object.entries(files).map(([file, added]) => {
     const full = isAbsolute(file) ? file : join(root, file);
+    if (!statSync(full, { throwIfNoEntry: false })?.isFile()) return { findings: [], skipped: `${file}: not checked, not a regular file` };
     return analyse(file, readFileSync(full, 'utf8'), added, root);
   });
   return {

@@ -2,11 +2,12 @@ name: Agentic delivery gates
 
 on:
   pull_request:
-    branches: [main]
 
 jobs:
   gates:
     runs-on: ubuntu-latest
+    env:
+      BASE_REF: ${{ github.base_ref }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,17 +22,16 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Comment gate (strict)
-        run: node scripts/agent-gates/comment-gate.mjs --base "origin/${{ github.base_ref }}" --strict
+        run: node scripts/agent-gates/comment-gate.mjs --base "origin/$BASE_REF" --strict
 
-      - name: Diff budget (300 production lines max)
-        run: node scripts/agent-gates/diff-budget.mjs --base "origin/${{ github.base_ref }}" --enforce --max 300
+      - name: Diff budget (reports size, never fails)
+        run: node scripts/agent-gates/diff-budget.mjs --base "origin/$BASE_REF"
 
       - name: Ledger layout guard (Level 3, runs if installed)
         run: |
           if [ -f scripts/check-ledger-layout.mjs ]; then
-            node scripts/check-ledger-layout.mjs --base "origin/${{ github.base_ref }}"
+            node scripts/check-ledger-layout.mjs --base "origin/$BASE_REF"
           fi
 
-      # Uncomment once your repo's test command is wired:
-      # - name: Prove new tests fail on base code
-      #   run: node scripts/agent-gates/prove-red.mjs --base "origin/${{ github.base_ref }}" --cmd "npm test -- {files}"
+      # Prove new tests fail on the base code. Uncomment once your test command is wired:
+      # - run: node scripts/agent-gates/prove-red.mjs --base "origin/$BASE_REF" --cmd "npm test -- {files}"

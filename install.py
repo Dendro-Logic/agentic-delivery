@@ -219,6 +219,22 @@ LEVEL_3_FILES: tuple[tuple[str, str], ...] = (
     ("level-3-parallel-scale/templates/PLATFORM-CAPABILITIES.md", "_planning/PLATFORM-CAPABILITIES.md"),
 )
 LEVEL_3_DIRS: tuple[str, ...] = ("_planning/status/units", "_planning/capabilities")
+GATES_IGNORE = "scripts/agent-gates/node_modules/"
+IGNORES_NODE_MODULES = {"node_modules", "node_modules/", "**/node_modules", "**/node_modules/", GATES_IGNORE}
+
+
+def ignore_gate_dependencies(target: Path, dry_run: bool) -> None:
+    path = target / ".gitignore"
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    if any(line.strip() in IGNORES_NODE_MODULES for line in text.splitlines()):
+        return
+    if dry_run:
+        print(f"would    add {GATES_IGNORE} to .gitignore")
+        return
+    separator = "\n" if text and not text.endswith("\n") else ""
+    with path.open("a", encoding="utf-8", newline="") as handle:
+        handle.write(f"{separator}{GATES_IGNORE}\n")
+    print(f"update   .gitignore ({GATES_IGNORE})")
 
 
 def init_repo(repo: Path, target: Path, level: int = 1, with_ci: bool = False, dry_run: bool = False) -> int:
@@ -243,6 +259,7 @@ def init_repo(repo: Path, target: Path, level: int = 1, with_ci: bool = False, d
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
         print(f"create   {dst_rel}")
+    ignore_gate_dependencies(target, dry_run)
 
     if level >= 3:
         for dir_rel in LEVEL_3_DIRS:

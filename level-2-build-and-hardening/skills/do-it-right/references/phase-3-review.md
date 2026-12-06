@@ -4,7 +4,7 @@ Run the deterministic gates first so reviewer attention goes to design,
 correctness, and security rather than style or comment noise.
 
 ## 1. Deterministic local gates
-Run these from your repository's `gates/` folder or your blueprint checkout (`<path-to-gates>`):
+Run these from your repository's `scripts/agent-gates/` folder or your blueprint checkout (`<path-to-gates>`):
 - **Diff size and test ratio:**
   `node <path-to-gates>/diff-budget.mjs --base origin/main`
 - **Comment discipline:**

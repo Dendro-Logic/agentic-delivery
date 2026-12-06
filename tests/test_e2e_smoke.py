@@ -123,3 +123,26 @@ def test_end_to_end_fresh_repo_adoption(tmp_path: Path) -> None:
     # Ensure Python CLI entrypoint runs cleanly too.
     cli_help = run([sys.executable, str(REPO_ROOT / "install.py"), "--help"], REPO_ROOT)
     assert cli_help.returncode == 0
+
+
+def test_adoption_pull_request_passes_the_gates_it_installs(tmp_path: Path) -> None:
+    service = tmp_path / "service"
+    service.mkdir()
+    git = ["git", "-c", "core.hooksPath=", "-c", "commit.gpgsign=false", "-c", "user.email=s@example.com", "-c", "user.name=S"]
+    assert run([*git, "init", "-b", "main"], service).returncode == 0
+    (service / "README.md").write_text("# service\n", encoding="utf-8")
+    assert run([*git, "add", "."], service).returncode == 0
+    assert run([*git, "commit", "-m", "chore: initial"], service).returncode == 0
+    assert run([*git, "checkout", "-b", "chore/adopt-gates"], service).returncode == 0
+    assert install.init_repo(install.REPO, service, level=3, with_ci=True) == 0
+    assert run([*git, "add", "."], service).returncode == 0
+    assert run([*git, "commit", "-m", "chore: adopt agentic gates"], service).returncode == 0
+    shutil.copytree(GATES_DIR / "node_modules", service / "scripts" / "agent-gates" / "node_modules")
+
+    for cmd in (
+        ["node", "scripts/agent-gates/comment-gate.mjs", "--base", "main", "--strict"],
+        ["node", "scripts/agent-gates/diff-budget.mjs", "--base", "main"],
+        ["node", "scripts/check-ledger-layout.mjs", "--base", "main"],
+    ):
+        result = run(cmd, service)
+        assert result.returncode == 0, f"{cmd[1]}: {result.stdout}{result.stderr}"

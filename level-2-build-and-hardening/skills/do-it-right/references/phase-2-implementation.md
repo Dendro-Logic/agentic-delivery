@@ -11,6 +11,6 @@
 4. **Keep commits clean and local.** Commit logical checkpoints locally as you
    go. Do not push every commit to CI - batch pushes once local gates pass.
 5. **Prove red.** Run `<path-to-gates>/prove-red.mjs` (from your repo's
-   `gates/` folder or blueprint checkout) against your merge base to confirm
+   `scripts/agent-gates/` folder or blueprint checkout) against your merge base to confirm
    every new or changed test actually fails when your production edits are
    reverted.
