@@ -220,19 +220,18 @@ LEVEL_3_FILES: tuple[tuple[str, str], ...] = (
 )
 LEVEL_3_DIRS: tuple[str, ...] = ("_planning/status/units", "_planning/capabilities")
 GATES_IGNORE = "scripts/agent-gates/node_modules/"
-IGNORES_NODE_MODULES = {"node_modules", "node_modules/", "**/node_modules", "**/node_modules/", GATES_IGNORE}
 
 
 def already_ignored(target: Path, text: str) -> bool:
-    probe = subprocess.run(
-        ["git", "check-ignore", "-q", "--no-index", f"{GATES_IGNORE}package"],
-        cwd=target,
-        capture_output=True,
-        check=False,
-    )
-    if probe.returncode in (0, 1):
-        return probe.returncode == 0
-    return any(line.strip() in IGNORES_NODE_MODULES for line in text.splitlines())
+    try:
+        probe = subprocess.run(
+            ["git", "check-ignore", "-q", "--no-index", GATES_IGNORE], cwd=target, capture_output=True, check=False
+        )
+        if probe.returncode in (0, 1):
+            return probe.returncode == 0
+    except OSError:
+        pass
+    return GATES_IGNORE in (line.strip() for line in text.splitlines())
 
 
 def ignore_gate_dependencies(target: Path, dry_run: bool) -> None:

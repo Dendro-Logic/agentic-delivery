@@ -128,6 +128,7 @@ def test_init_ignores_the_gate_dependencies_once(tmp_path: Path) -> None:
 def test_init_leaves_gitignore_alone_when_node_modules_is_already_ignored(tmp_path: Path) -> None:
     target = tmp_path / "svc"
     target.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=target, check=True)
     (target / ".gitignore").write_text("node_modules/\n", encoding="utf-8")
     assert install.init_repo(install.REPO, target, level=1) == 0
     assert (target / ".gitignore").read_text(encoding="utf-8") == "node_modules/\n"
@@ -139,3 +140,32 @@ def test_init_asks_git_when_a_later_rule_re_includes_the_gate_dependencies(tmp_p
     (target / ".gitignore").write_text("node_modules/\n!scripts/agent-gates/node_modules/\n", encoding="utf-8")
     assert install.init_repo(install.REPO, target, level=1) == 0
     assert (target / ".gitignore").read_text(encoding="utf-8").splitlines()[-1] == "scripts/agent-gates/node_modules/"
+
+
+def test_init_ignores_the_folder_when_an_unrelated_rule_matches_a_file_name(tmp_path: Path) -> None:
+    target = tmp_path / "svc"
+    target.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=target, check=True)
+    (target / ".gitignore").write_text("package\n", encoding="utf-8")
+    assert install.init_repo(install.REPO, target, level=1) == 0
+    assert (target / ".gitignore").read_text(encoding="utf-8").splitlines() == ["package", install.GATES_IGNORE]
+
+
+def test_init_adds_the_rule_before_git_init_even_with_a_broad_one(tmp_path: Path) -> None:
+    target = tmp_path / "svc"
+    target.mkdir()
+    (target / ".gitignore").write_text("node_modules/\n!scripts/agent-gates/node_modules/\n", encoding="utf-8")
+    assert install.init_repo(install.REPO, target, level=1) == 0
+    assert (target / ".gitignore").read_text(encoding="utf-8").splitlines()[-1] == install.GATES_IGNORE
+
+
+def test_init_adds_the_rule_when_git_is_not_installed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    target = tmp_path / "svc"
+    target.mkdir()
+
+    def no_git(*args: object, **kwargs: object) -> None:
+        raise FileNotFoundError("git")
+
+    monkeypatch.setattr(install.subprocess, "run", no_git)
+    assert install.init_repo(install.REPO, target, level=1) == 0
+    assert (target / ".gitignore").read_text(encoding="utf-8").splitlines() == [install.GATES_IGNORE]

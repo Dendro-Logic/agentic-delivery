@@ -1,5 +1,6 @@
 """End-to-end smoke proof across all three adoption levels in a fresh sample repo."""
 
+import re
 import shlex
 import shutil
 import subprocess
@@ -147,6 +148,8 @@ def test_adoption_pull_request_passes_the_gates_it_installs(tmp_path: Path) -> N
         if "node scripts/" in line and not line.lstrip().startswith("#")
     ]
     assert len(commands) == 3, workflow
+    for guarded in re.findall(r"\[ -f (\S+) \]", workflow):
+        assert (service / guarded).is_file(), f"workflow skips a step guarded on missing {guarded}"
     for args in commands:
         result = run(["node", *args], service)
         assert result.returncode == 0, f"{args[0]}: {result.stdout}{result.stderr}"
