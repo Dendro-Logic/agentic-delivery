@@ -222,22 +222,25 @@ LEVEL_3_DIRS: tuple[str, ...] = ("_planning/status/units", "_planning/capabiliti
 GATES_IGNORE = "scripts/agent-gates/node_modules/"
 
 
-def already_ignored(target: Path, text: str) -> bool:
+def git_ignores(target: Path) -> bool | None:
     try:
         probe = subprocess.run(
             ["git", "check-ignore", "-q", "--no-index", GATES_IGNORE], cwd=target, capture_output=True, check=False
         )
-        if probe.returncode in (0, 1):
-            return probe.returncode == 0
     except OSError:
-        pass
-    return GATES_IGNORE in (line.strip() for line in text.splitlines())
+        return None
+    return probe.returncode == 0 if probe.returncode in (0, 1) else None
 
 
 def ignore_gate_dependencies(target: Path, dry_run: bool) -> None:
     path = target / ".gitignore"
     text = path.read_text(encoding="utf-8") if path.exists() else ""
-    if already_ignored(target, text):
+    ignored = git_ignores(target)
+    if ignored:
+        return
+    if GATES_IGNORE in (line.strip() for line in text.splitlines()):
+        if ignored is False:
+            print(f"warning  .gitignore lists {GATES_IGNORE} but another rule re-includes it")
         return
     if dry_run:
         print(f"would    add {GATES_IGNORE} to .gitignore")

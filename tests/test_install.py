@@ -169,3 +169,17 @@ def test_init_adds_the_rule_when_git_is_not_installed(tmp_path: Path, monkeypatc
     monkeypatch.setattr(install.subprocess, "run", no_git)
     assert install.init_repo(install.REPO, target, level=1) == 0
     assert (target / ".gitignore").read_text(encoding="utf-8").splitlines() == [install.GATES_IGNORE]
+
+
+def test_init_warns_once_when_a_nested_rule_re_includes_the_gate_dependencies(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    target = tmp_path / "svc"
+    (target / "scripts" / "agent-gates").mkdir(parents=True)
+    subprocess.run(["git", "init", "-q"], cwd=target, check=True)
+    (target / "scripts" / "agent-gates" / ".gitignore").write_text("!node_modules/\n", encoding="utf-8")
+    assert install.init_repo(install.REPO, target, level=1) == 0
+    assert install.init_repo(install.REPO, target, level=1) == 0
+    assert (target / ".gitignore").read_text(encoding="utf-8").splitlines() == [install.GATES_IGNORE]
+    assert "another rule re-includes it" in capsys.readouterr().out
+

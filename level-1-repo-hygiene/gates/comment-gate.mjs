@@ -202,7 +202,7 @@ function changes(root, range, paths = []) {
   const files = addedLines(git(root, ['diff', '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/', '-U0', ...range, '--', ...paths]));
   if (range.includes('--cached')) return files;
   for (const f of git(root, ['ls-files', '--others', '--exclude-standard', '--', ...paths]).split('\n').filter(Boolean)) {
-    files[f] = null;
+    if (!/(^|\/)node_modules\//.test(f)) files[f] = null;
   }
   return files;
 }

@@ -336,3 +336,15 @@ test('diff-budget skips a dangling untracked symlink instead of failing', (t) =>
 test('paths: Cursor rule files are docs, not production', () => {
   assert.ok(!isProduction('.cursor/rules/engineering-rules.mdc'));
 });
+
+test('both gates ignore untracked node_modules even when git does not', () => {
+  const r = repo();
+  r.write('a.ts', 'x\n');
+  r.commit('base');
+  r.write('scripts/agent-gates/node_modules/pkg/index.js', `${'// noisy\n'.repeat(5)}${lines(400)}`);
+  const budget = run('diff-budget.mjs', [], r.dir);
+  assert.match(budget.stdout, /diff-budget: 0 production lines/, budget.stdout + budget.stderr);
+  const comments = run('comment-gate.mjs', ['--strict'], r.dir);
+  assert.equal(comments.status, 0, comments.stdout + comments.stderr);
+});
+
