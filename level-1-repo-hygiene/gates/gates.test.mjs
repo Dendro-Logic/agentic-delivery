@@ -342,9 +342,19 @@ test('both gates ignore untracked node_modules even when git does not', () => {
   r.write('a.ts', 'x\n');
   r.commit('base');
   r.write('scripts/agent-gates/node_modules/pkg/index.js', `${'// noisy\n'.repeat(5)}${lines(400)}`);
+  r.write('scripts/agent-gates/node_modules/pkg/tests/a.test.js', lines(400));
   const budget = run('diff-budget.mjs', [], r.dir);
   assert.match(budget.stdout, /diff-budget: 0 production lines/, budget.stdout + budget.stderr);
+  assert.match(budget.stdout, /\n0 test lines changed/);
   const comments = run('comment-gate.mjs', ['--strict'], r.dir);
   assert.equal(comments.status, 0, comments.stdout + comments.stderr);
+});
+
+test('diff-budget still counts a tracked change to vendored node_modules code', () => {
+  const r = repo();
+  r.write('node_modules/vendored/index.js', lines(10));
+  r.commit('base');
+  r.write('node_modules/vendored/index.js', lines(30));
+  assert.match(run('diff-budget.mjs', [], r.dir).stdout, /diff-budget: 20 production lines/);
 });
 

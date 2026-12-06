@@ -179,7 +179,7 @@ def test_init_warns_once_when_a_nested_rule_re_includes_the_gate_dependencies(
     subprocess.run(["git", "init", "-q"], cwd=target, check=True)
     (target / "scripts" / "agent-gates" / ".gitignore").write_text("!node_modules/\n", encoding="utf-8")
     assert install.init_repo(install.REPO, target, level=1) == 0
+    assert "another rule re-includes it" in capsys.readouterr().out
     assert install.init_repo(install.REPO, target, level=1) == 0
     assert (target / ".gitignore").read_text(encoding="utf-8").splitlines() == [install.GATES_IGNORE]
-    assert "another rule re-includes it" in capsys.readouterr().out
 

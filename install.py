@@ -249,6 +249,8 @@ def ignore_gate_dependencies(target: Path, dry_run: bool) -> None:
     with path.open("a", encoding="utf-8", newline="") as handle:
         handle.write(f"{separator}{GATES_IGNORE}\n")
     print(f"update   .gitignore ({GATES_IGNORE})")
+    if git_ignores(target) is False:
+        print(f"warning  .gitignore lists {GATES_IGNORE} but another rule re-includes it")
 
 
 def init_repo(repo: Path, target: Path, level: int = 1, with_ci: bool = False, dry_run: bool = False) -> int:

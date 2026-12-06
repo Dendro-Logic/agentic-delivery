@@ -7,7 +7,7 @@ export const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)test_[^/]+\.py$|_te
 const TEST_SUPPORT = /(^|\/)(tests?|__tests__|__mocks__|e2e|fixtures?|__snapshots__|testdata)\/|(^|\/)conftest\.py$|\.snap$/;
 
 const NON_PRODUCTION =
-  /\.(md|mdx|mdc|txt|lock)$|^docs?\/|(^|\/)node_modules\/|(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|go\.sum)$|(^|\/)(database\.types|types\.gen)\.ts$/;
+  /\.(md|mdx|mdc|txt|lock)$|^docs?\/|(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|go\.sum)$|(^|\/)(database\.types|types\.gen)\.ts$/;
 
 const MANIFEST = /(^|\/)(package\.json|pyproject\.toml|setup\.cfg|go\.mod|Cargo\.toml|Gemfile)$/;
 

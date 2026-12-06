@@ -26,7 +26,7 @@ function changedLines(root, { base, staged }) {
   }
   if (!staged) {
     for (const path of git(root, ['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean)) {
-      if (!statSync(resolve(root, path), { throwIfNoEntry: false })?.isFile()) continue;
+      if (/(^|\/)node_modules\//.test(path) || !statSync(resolve(root, path), { throwIfNoEntry: false })?.isFile()) continue;
       const text = readFileSync(resolve(root, path), 'utf8');
       if (text.includes('\0')) continue;
       let count = 0;
