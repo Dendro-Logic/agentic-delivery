@@ -8,7 +8,7 @@ Authored by Mike McGreal at [Dendro Logic](https://dendro-logic.com/methodology/
 
 Experienced engineers are right to be sceptical of AI coding tools: vanilla sessions start blind, repeat past mistakes, pass their own weak tests, and quietly ship half-wired features. Changing the model rarely fixes that. Putting real engineering rules, deterministic checks, and independent review around the model does.
 
-In my own work all of it sits on a specialised brain: repo maps, integration contracts, a glossary, freshness checks, and the decisions and gotchas captured as each session runs. Every session searches it first, which is what makes long-running tasks and deep work in established codebases possible. The skills here run without one, and the brain is published as a blueprint. See [The brain underneath](handbook/00-overview.md#the-brain-underneath).
+In my own work all of it sits on a specialised brain: repo maps, integration contracts, a glossary, freshness checks, and the decisions and gotchas captured as each session runs. Every session searches it first, which is what makes long-running tasks and deep work in established codebases possible. The skills here run without one. The brain is a private, self-hosted service and is not in this repository. See [The brain underneath](handbook/00-overview.md#the-brain-underneath).
 
 This repository packages that setup into **three depths of adoption** so a team can adopt Level 1 in an hour without buying into Level 3 orchestration on day one:
 

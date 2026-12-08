@@ -10,18 +10,18 @@ Instruction files (`CLAUDE.md`, `AGENTS.md`, `.mdc`), skills (`SKILL.md`), hooks
 
 ## The brain underneath
 
-The skills and gates in this repository run on their own, but in my own work they sit on top of a specialised brain that every session searches before it reads code, plans or answers. It holds:
+The skills and gates in this repository run on their own, but in my own work they sit on top of a specialised brain (the Team Brain in chapter 03) that every session searches before it reads code, plans or answers. What it covers:
 
-- **Repo maps and matrices** built by a deterministic scan of each repository: endpoints, schemas, modules and dependencies.
-- **Integration contracts**: what each service calls and what calls it, so a change arrives with its blast radius listed and contract drift raises an alarm.
-- **A glossary** of the product's own terms, so a brief that uses an undefined word becomes an open question.
-- **Tables of contents and freshness checks**: working notes fade with age, pinned decisions stay in force until a newer one replaces them, and stale facts are retired.
-- **A session trickle** that writes every turn back as the session runs, so decisions and gotchas are captured when they are made.
-- **Auto context and resumption cards**, so a session that starts, resumes or compacts is handed the project overview, recent work, its goal and where it left off.
+- **Repo maps and matrices:** a deterministic scan of each repository's endpoints, schemas, modules and dependencies.
+- **Integration contracts:** what each service calls and what calls it. A change arrives with what depends on it already listed, and drift between two sides of a contract is flagged.
+- **A glossary:** the product's own terms. A brief that uses an undefined word becomes an open question.
+- **Tables of contents and freshness:** notes are dated so staleness is visible, working logs fade with age, and pinned decisions stay in force until a newer one explicitly supersedes them.
+- **A session trickle:** every turn is written back while the session runs, so decisions and gotchas are captured within minutes.
+- **Auto context and resumption cards:** a session that starts, resumes or compacts is handed the project overview, recent work, its goal and where it left off.
 
-Brain-first retrieval is what lets me open any session and say "get up to speed with X". It is what makes long-running tasks and deep work in established codebases possible: discovery builds a context pack for each piece of work, maps the integrations it touches and finds the gaps in the requirements before a builder starts. Measured on a real unit, the pack cut the builder's searching by 38% at the same quality ([Grounding Packs](https://dendro-logic.com/engineering/grounding-packs-deterministic-context-for-agents-what-they-do-not-know-to-look-for-2/)).
+Brain-first retrieval is what lets me open any session and say "get up to speed with X", and it is what makes long-running tasks and deep work in established codebases possible. Before a builder starts, the brain assembles a grounding pack listing the integrations the work touches, and discovery checks the requirements for gaps against the product's goals. Measured against a vanilla run on one real unit, the grounding pack cut the builder's searching by 38% and its wall-clock time by 26% at the same quality ([Grounding Packs](https://dendro-logic.com/engineering/grounding-packs-deterministic-context-for-agents-what-they-do-not-know-to-look-for-2/)).
 
-The skills treat a brain as optional and fall back to reading the repository directly, which is a good place to start. The brain itself is published as an architecture blueprint in [`parallel-fanout-blueprint.md`](../level-3-parallel-scale/architecture/parallel-fanout-blueprint.md), and [chapter 03](03-level-3-parallel-scale.md) covers it in more depth.
+The skills treat a brain as optional and fall back to reading the repository directly, which is a good place to start. The brain itself is a private, self-hosted service and is not in this repository. [Chapter 03](03-level-3-parallel-scale.md) covers where it fits, and the design is written up in [Grounding Packs](https://dendro-logic.com/engineering/grounding-packs-deterministic-context-for-agents-what-they-do-not-know-to-look-for-2/), [Resumption-first memory](https://dendro-logic.com/engineering/resumption-first-memory-design-rules-for-agentic-systems/) and [Surviving Claude compaction](https://dendro-logic.com/engineering/surviving-claude-compaction-session-continuity/).
 
 ## Three depths of adoption
 
