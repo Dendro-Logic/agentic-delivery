@@ -14,8 +14,8 @@ The skills and gates in this repository run on their own, but in my own work the
 
 - **Repo maps and matrices:** a deterministic scan of each repository's endpoints, schemas, modules and dependencies.
 - **Integration contracts:** what each service calls and what calls it. A change arrives with what depends on it already listed, and drift between two sides of a contract is flagged.
-- **A glossary:** the product's own terms. A brief that uses an undefined word becomes an open question.
-- **Tables of contents and freshness:** notes are dated so staleness is visible, working logs fade with age, and pinned decisions stay in force until a newer one explicitly supersedes them.
+- **A glossary:** the product's own terms. An undefined word in a brief becomes an open question.
+- **Tables of contents and freshness:** contents pages are maintained automatically, notes are dated so staleness is visible, working logs fade with age, and pinned decisions stay in force until a newer one explicitly supersedes them.
 - **A session trickle:** every turn is written back while the session runs, so decisions and gotchas are captured within minutes.
 - **Auto context and resumption cards:** a session that starts, resumes or compacts is handed the project overview, recent work, its goal and where it left off.
 
