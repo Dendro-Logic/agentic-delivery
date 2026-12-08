@@ -2,9 +2,9 @@
 // Render the build ledger from _planning/status/units/. Nothing here is committed.
 // Usage: build-ledger.mjs [--all] [--json] [--root <dir>]
 
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 export const UNITS_DIR = '_planning/status/units';
 const DEFAULT_LIMIT = 20;
@@ -75,4 +75,5 @@ function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+const entry = process.argv[1];
+if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) main();

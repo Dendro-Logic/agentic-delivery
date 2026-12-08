@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -47,6 +47,7 @@ test('diff-budget passes a small change and ignores tests', () => {
   const out = run('diff-budget.mjs', ['--base', 'main'], r.dir);
   assert.equal(out.status, 0, out.stdout + out.stderr);
   assert.match(out.stdout, /50 production lines/);
+  assert.match(out.stdout, /Nothing acts on this total/);
 });
 
 test('diff-budget counts untracked files and deletions, and --enforce fails over --max', () => {
@@ -60,7 +61,7 @@ test('diff-budget counts untracked files and deletions, and --enforce fails over
   assert.match(out.stdout, /350 production lines changed \(enforced limit 300\)/);
   assert.match(out.stdout, /src\/new\.py/);
   assert.match(out.stdout, /Over the limit this repo's contribution rules set\. Do not raise the limit to pass\./);
-  assert.doesNotMatch(out.stdout, /slice|split/i);
+  assert.doesNotMatch(out.stdout, /slice|split|Nothing acts on this total/i);
 });
 
 function sized(n, args = []) {
@@ -300,3 +301,60 @@ test('paths: git runs in a directory and argValue reads the next argument', () =
   assert.equal(argValue(['--max', '5'], 0), '5');
   assert.throws(() => argValue(['--max'], 0), /--max needs a value/);
 });
+
+test('comment-gate skips an untracked nested repository instead of failing', () => {
+  const r = repo();
+  r.write('a.ts', 'x\n');
+  r.commit('base');
+  r.write('vendor/lib/a.ts', 'y\n');
+  execFileSync('git', ['init', '-q'], { cwd: join(r.dir, 'vendor/lib') });
+  const out = run('comment-gate.mjs', ['--strict'], r.dir);
+  assert.equal(out.status, 0, out.stdout + out.stderr);
+  assert.match(out.stdout, /vendor\/lib\/: not checked, not a regular file/);
+});
+
+test('comment-gate --strict still fails on a file that does not exist', () => {
+  const r = repo();
+  const out = run('comment-gate.mjs', ['--strict', 'no-such-file.ts'], r.dir);
+  assert.equal(out.status, 3, out.stdout + out.stderr);
+});
+
+test('diff-budget skips a dangling untracked symlink instead of failing', (t) => {
+  const r = repo();
+  r.write('a.ts', 'x\n');
+  r.commit('base');
+  try {
+    symlinkSync(join(r.dir, 'missing.ts'), join(r.dir, 'link.ts'));
+  } catch {
+    t.skip('symlinks need extra rights on this machine');
+    return;
+  }
+  const out = run('diff-budget.mjs', [], r.dir);
+  assert.equal(out.status, 0, out.stdout + out.stderr);
+});
+
+test('paths: Cursor rule files are docs, not production', () => {
+  assert.ok(!isProduction('.cursor/rules/engineering-rules.mdc'));
+});
+
+test('both gates ignore untracked node_modules even when git does not', () => {
+  const r = repo();
+  r.write('a.ts', 'x\n');
+  r.commit('base');
+  r.write('scripts/agent-gates/node_modules/pkg/index.js', `${'// noisy\n'.repeat(5)}${lines(400)}`);
+  r.write('scripts/agent-gates/node_modules/pkg/tests/a.test.js', lines(400));
+  const budget = run('diff-budget.mjs', [], r.dir);
+  assert.match(budget.stdout, /diff-budget: 0 production lines/, budget.stdout + budget.stderr);
+  assert.match(budget.stdout, /\n0 test lines changed/);
+  const comments = run('comment-gate.mjs', ['--strict'], r.dir);
+  assert.equal(comments.status, 0, comments.stdout + comments.stderr);
+});
+
+test('diff-budget still counts a tracked change to vendored node_modules code', () => {
+  const r = repo();
+  r.write('node_modules/vendored/index.js', lines(10));
+  r.commit('base');
+  r.write('node_modules/vendored/index.js', lines(30));
+  assert.match(run('diff-budget.mjs', [], r.dir).stdout, /diff-budget: 20 production lines/);
+});
+

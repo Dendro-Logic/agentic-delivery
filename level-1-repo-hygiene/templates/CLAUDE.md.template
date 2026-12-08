@@ -16,7 +16,7 @@ Short, high-signal pointer that survives session compaction. Keep this file unde
 ## Canonical pointers (read before proposing or changing)
 - Always-on engineering rules: `@docs/agent-rules/engineering-rules.md`
 - What already exists (check before proposing new work): `_planning/PLATFORM-CAPABILITIES.md`
-- Shipped work ledger: `_planning/status/units/` (run `npm run ledger`)
+- Shipped work ledger: `_planning/status/units/` (Level 3: run `npm run ledger` once it is wired)
 - Architecture decisions and known gotchas: `docs/decisions/` and `docs/gotchas/`
 
 ## Directory map (the parts that matter)

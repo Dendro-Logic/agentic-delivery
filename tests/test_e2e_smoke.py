@@ -1,5 +1,7 @@
 """End-to-end smoke proof across all three adoption levels in a fresh sample repo."""
 
+import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -123,3 +125,31 @@ def test_end_to_end_fresh_repo_adoption(tmp_path: Path) -> None:
     # Ensure Python CLI entrypoint runs cleanly too.
     cli_help = run([sys.executable, str(REPO_ROOT / "install.py"), "--help"], REPO_ROOT)
     assert cli_help.returncode == 0
+
+
+def test_adoption_pull_request_passes_the_gates_it_installs(tmp_path: Path) -> None:
+    service = tmp_path / "service"
+    service.mkdir()
+    git = ["git", "-c", "core.hooksPath=", "-c", "commit.gpgsign=false", "-c", "user.email=s@example.com", "-c", "user.name=S"]
+    assert run([*git, "init", "-b", "main"], service).returncode == 0
+    (service / "README.md").write_text("# service\n", encoding="utf-8")
+    assert run([*git, "add", "."], service).returncode == 0
+    assert run([*git, "commit", "-m", "chore: initial"], service).returncode == 0
+    assert run([*git, "checkout", "-b", "chore/adopt-gates"], service).returncode == 0
+    assert install.init_repo(install.REPO, service, level=3, with_ci=True) == 0
+    assert run([*git, "add", "."], service).returncode == 0
+    assert run([*git, "commit", "-m", "chore: adopt agentic gates"], service).returncode == 0
+    shutil.copytree(GATES_DIR / "node_modules", service / "scripts" / "agent-gates" / "node_modules")
+
+    workflow = (service / ".github" / "workflows" / "agentic-gates.yml").read_text(encoding="utf-8")
+    commands = [
+        shlex.split(line.split("node ", 1)[1].replace('"origin/$BASE_REF"', "main"))
+        for line in workflow.splitlines()
+        if "node scripts/" in line and not line.lstrip().startswith("#")
+    ]
+    assert len(commands) == 3, workflow
+    for guarded in re.findall(r"\[ -f (\S+) \]", workflow):
+        assert (service / guarded).is_file(), f"workflow skips a step guarded on missing {guarded}"
+    for args in commands:
+        result = run(["node", *args], service)
+        assert result.returncode == 0, f"{args[0]}: {result.stdout}{result.stderr}"

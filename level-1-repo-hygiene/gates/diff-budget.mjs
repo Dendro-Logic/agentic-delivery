@@ -9,8 +9,9 @@ const USAGE = `usage: diff-budget [--base <ref> | --staged] [--enforce --max <li
 Advisory by default: it reports the size and always exits 0, with no threshold.
 --enforce makes it exit 1 over --max <lines>, for a repo whose own contribution rules set a limit. The two go together.`;
 
+const SIZE = 'A change is the size its solution requires, and no more.';
+
 const GATES =
-  'A change is the size its solution requires, and no more. Nothing acts on this total.\n' +
   'Lean output comes from these gates, which must have run and passed on this change: local checks (typecheck, build), tests seen failing ' +
   'first (prove-red), dead-code checks, the comment gate, and the independent review. A gate that did not run is a blocker, never a pass.';
 
@@ -25,7 +26,7 @@ function changedLines(root, { base, staged }) {
   }
   if (!staged) {
     for (const path of git(root, ['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean)) {
-      if (!statSync(resolve(root, path)).isFile()) continue;
+      if (/(^|\/)node_modules\//.test(path) || !statSync(resolve(root, path), { throwIfNoEntry: false })?.isFile()) continue;
       const text = readFileSync(resolve(root, path), 'utf8');
       if (text.includes('\0')) continue;
       let count = 0;
@@ -74,7 +75,7 @@ function main(argv) {
   const mode = opts.enforce ? ` (enforced limit ${opts.max})` : '';
   process.stdout.write(
     `diff-budget: ${total} production lines changed${mode}, ${excluded} excluded as tests, docs, generated files or --exclude matches\n` +
-      `${tests} test lines changed, production to test ratio ${ratio(total, tests)}\n${top.join('\n')}\n${GATES}\n`,
+      `${tests} test lines changed, production to test ratio ${ratio(total, tests)}\n${top.join('\n')}\n${SIZE}${opts.enforce ? '' : ' Nothing acts on this total.'}\n${GATES}\n`,
   );
   if (!over) return 0;
   process.stdout.write(

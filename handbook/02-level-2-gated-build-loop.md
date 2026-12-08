@@ -4,7 +4,7 @@ Level 1 keeps individual edits clean. Level 2 establishes a repeatable delivery 
 
 ## The four core skills
 
-1. **`refine-unit` (before building):** Grounds an epic in real code and team memory, falsifies load-bearing assumptions, slices along whole-feature vertical seams (never horizontal migration-then-API-then-UI chains), assigns complexity and model tier, predicts blast radius, and waits for human signoff before writing unit files.
+1. **`refine-unit` (before building):** Grounds an epic in real code and team memory, falsifies load-bearing assumptions, breaks it into whole vertical features (never horizontal migration-then-API-then-UI chains), assigns complexity and model tier, predicts blast radius, and waits for human signoff before writing unit files.
 2. **`do-it-right` (building):** Runs a four-phase loop where each phase file loads on demand to protect context budget:
    - Phase 1: Plan and vet against existing capabilities and real code.
    - Phase 2: Test-first implementation plus `prove-red.mjs`.

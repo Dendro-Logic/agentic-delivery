@@ -10,7 +10,7 @@ Adopt this layer once multiple engineers or autonomous agents open concurrent pu
 - `scripts/build-capabilities.mjs` - assembles the frozen capabilities index plus per-module row files.
 - `scripts/check-ledger-layout.mjs` - CI guard that validates frontmatter/naming and fails a PR that appends directly to frozen shared files.
 - `hooks/ledger-guard.py` - fail-open, block-once Stop hook that reminds an agent to record a unit entry when it edited substantive code.
-- `architecture/parallel-fanout-blueprint.md` - architecture blueprint for the Drawing Office (read-only planner) and Yard (model-routed parallel builders) with institutional memory (not a hosted daemon).
+- `architecture/parallel-fanout-blueprint.md` - short architecture overview of the Drawing Office (read-only planner) and Yard (model-routed parallel builders), and where institutional memory feeds them. The Team Brain and the Yard dispatcher are private, self-hosted services and are not included.
 
 ## Quickstart
 

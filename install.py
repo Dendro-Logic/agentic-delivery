@@ -219,6 +219,38 @@ LEVEL_3_FILES: tuple[tuple[str, str], ...] = (
     ("level-3-parallel-scale/templates/PLATFORM-CAPABILITIES.md", "_planning/PLATFORM-CAPABILITIES.md"),
 )
 LEVEL_3_DIRS: tuple[str, ...] = ("_planning/status/units", "_planning/capabilities")
+GATES_IGNORE = "scripts/agent-gates/node_modules/"
+
+
+def git_ignores(target: Path) -> bool | None:
+    try:
+        probe = subprocess.run(
+            ["git", "check-ignore", "-q", "--no-index", GATES_IGNORE], cwd=target, capture_output=True, check=False
+        )
+    except OSError:
+        return None
+    return probe.returncode == 0 if probe.returncode in (0, 1) else None
+
+
+def ignore_gate_dependencies(target: Path, dry_run: bool) -> None:
+    path = target / ".gitignore"
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    ignored = git_ignores(target)
+    if ignored:
+        return
+    if GATES_IGNORE in (line.strip() for line in text.splitlines()):
+        if ignored is False:
+            print(f"warning  .gitignore lists {GATES_IGNORE} but another rule re-includes it")
+        return
+    if dry_run:
+        print(f"would    add {GATES_IGNORE} to .gitignore")
+        return
+    separator = "\n" if text and not text.endswith("\n") else ""
+    with path.open("a", encoding="utf-8", newline="") as handle:
+        handle.write(f"{separator}{GATES_IGNORE}\n")
+    print(f"update   .gitignore ({GATES_IGNORE})")
+    if git_ignores(target) is False:
+        print(f"warning  .gitignore lists {GATES_IGNORE} but another rule re-includes it")
 
 
 def init_repo(repo: Path, target: Path, level: int = 1, with_ci: bool = False, dry_run: bool = False) -> int:
@@ -243,6 +275,7 @@ def init_repo(repo: Path, target: Path, level: int = 1, with_ci: bool = False, d
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
         print(f"create   {dst_rel}")
+    ignore_gate_dependencies(target, dry_run)
 
     if level >= 3:
         for dir_rel in LEVEL_3_DIRS:

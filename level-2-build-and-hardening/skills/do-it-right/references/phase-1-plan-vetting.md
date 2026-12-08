@@ -9,9 +9,9 @@ Do not write production code until the plan clears these checks.
 2. **Falsify assumptions against code.** Open the actual files you expect to
    touch. Verify function signatures, types, database schemas, and existing
    helpers rather than relying on memory or ticket descriptions.
-3. **Weigh the change size.** Aim for under 300 production lines along one
-   reviewable seam. If the task naturally spans multiple independent features,
-   split it with `refine-unit` before coding.
+3. **Scope the change.** Build one feature whole, test first, in one branch and
+   one pull request, however many lines it takes. If the task spans several
+   independent features, split it into those features with `refine-unit` before coding.
 4. **Agree acceptance tests up front.** List the concrete behaviours the change
    must prove - including at least one end-to-end user-visible outcome - and
    note any ambiguous product decision to confirm with the owner first.

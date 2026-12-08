@@ -30,7 +30,7 @@ Ask first if you are about to:
 - No compatibility code for paths that do not exist. Use the platform default unless told otherwise.
 - Search for an existing helper before writing one. Extend it rather than adding a near-duplicate.
 - Concrete types over `| null` or optional when the value is always present. No `any` or unchecked casts.
-- Aim for under 300 production lines per change. Treat it as a target, not a blunt cap: weigh the unit before building and split along a reviewable seam. Run `gates/diff-budget.mjs` to measure production-to-test ratio and catch silent bloat.
+- A change is the size its solution requires, and no more. Build a feature whole, test first, in one branch and one pull request, rather than splitting it to fit a line count. Run `scripts/agent-gates/diff-budget.mjs` to report production lines and the production-to-test ratio for the reviewer, and to catch silent bloat.
 
 ## 4. Comments
 - Deletion test before every comment: if it were deleted, would the reader lose something the code cannot tell them? If not, do not write it.
@@ -41,12 +41,12 @@ Ask first if you are about to:
   Good: no comment. The code says it.
 - Bad: `// We use a map here instead of an array because it is faster, as discussed in review.`
   Good: `// Keyed by email: the import repeats users across files.`
-- Run `gates/comment-gate.mjs` on your diff. Revise every finding, keeping a comment as written only if cutting it would lose a reason the code cannot show, and say so in your summary.
+- Run `scripts/agent-gates/comment-gate.mjs` on your diff. Revise every finding, keeping a comment as written only if cutting it would lose a reason the code cannot show, and say so in your summary.
 
 ## 5. Tests
 - A bug fix starts with a test that fails on the current code, then the fix makes it pass.
 - Test behaviour through the public interface, not internals. A test that breaks on a rename is a bad test.
-- Every new test must fail without your change (`gates/prove-red.mjs`). If it passes on the old code it proves nothing.
+- Every new test must fail without your change (`scripts/agent-gates/prove-red.mjs`). If it passes on the old code it proves nothing.
 - Exceptions: a spike declared in planning runs without tests first, and its code is rewritten or tested before it ships. Characterisation tests and pure refactors pass on old code by design: say so.
 - Code that parses external, provider or model output is tested against a recorded real sample, not an invented one.
 - Never edit, skip or loosen an existing test to make it pass without saying so and why.

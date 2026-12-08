@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -102,5 +102,28 @@ test('checkLayout fails when a branch appends to frozen shared index files', () 
     assert.ok(problems.some((p) => p.includes('PLATFORM-CAPABILITIES.md is frozen')));
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('scripts still run when reached through a symlinked or junctioned folder', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ledger-link-'));
+  try {
+    const link = join(dir, 'scripts');
+    symlinkSync(join(import.meta.dirname, '../level-3-parallel-scale/scripts'), link, 'junction');
+    const { dir: repo } = makeGitRepo();
+    try {
+      const out = execFileSync('node', [join(link, 'build-ledger.mjs'), '--json', '--root', repo], { encoding: 'utf8' });
+      assert.match(out, /first-unit/);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+test('scripts can be imported from node -e with a non-file argument', () => {
+  for (const name of ['build-ledger', 'build-capabilities', 'check-ledger-layout']) {
+    const url = new URL(`../level-3-parallel-scale/scripts/${name}.mjs`, import.meta.url).href;
+    execFileSync('node', ['-e', `await import(${JSON.stringify(url)})`, '--input-type=module', 'not-a-file'], { encoding: 'utf8' });
   }
 });

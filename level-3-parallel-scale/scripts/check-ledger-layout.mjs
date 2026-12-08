@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Guard the conflict-free per-unit ledger and capability row layout:
-// 1. Every unit and capability row file must have valid frontmatter and <yyyy-mm-dd>-<slug>.md naming.
-// 2. When diffing against a base ref, branches must not append entries to frozen shared index files.
+// Unit and capability row files need valid frontmatter and <yyyy-mm-dd>-<slug>.md names.
+// Against a base ref, a branch must not append entries to the frozen shared index files.
 
 import { execFileSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { existsSync, realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { FROZEN as CAPABILITIES, FROZEN_MARKER, readRows, rowPath, ROWS_DIR } from './build-capabilities.mjs';
 import { readUnits, UNITS_DIR } from './build-ledger.mjs';
 
@@ -111,4 +111,5 @@ function main() {
   console.log(`check-ledger-layout: ok${base ? ` (checked against ${base})` : ''}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+const entry = process.argv[1];
+if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) main();

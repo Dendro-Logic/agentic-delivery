@@ -2,9 +2,9 @@
 // Assemble the capabilities index from frozen PLATFORM-CAPABILITIES.md plus one row file per capability.
 // Usage: build-capabilities.mjs [--root <dir>] [--json]
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 export const FROZEN = '_planning/PLATFORM-CAPABILITIES.md';
 export const ROWS_DIR = '_planning/capabilities';
@@ -113,4 +113,5 @@ function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+const entry = process.argv[1];
+if (entry && existsSync(entry) && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) main();

@@ -6,10 +6,10 @@ or violates Dendro Logic's punctuation and prose conventions.
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {".git", "node_modules", "__pycache__", ".pytest_cache", ".ruff_cache"}
 PROSE_EXTS = {".md", ".mdc"}
 
 EM_OR_EN_DASH = re.compile("[\u2014\u2013]")
@@ -31,13 +31,14 @@ BANNED_AI_PHRASES = re.compile(
 
 
 def iter_repo_files() -> list[Path]:
-    found: list[Path] = []
-    for path in REPO_ROOT.rglob("*"):
-        if any(part in SKIP_DIRS for part in path.parts):
-            continue
-        if path.is_file():
-            found.append(path)
-    return found
+    listed = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        check=True,
+    ).stdout.decode("utf-8")
+    paths = (REPO_ROOT / name for name in listed.split("\0") if name)
+    return [path for path in paths if path.is_file()]
 
 
 def strip_code(text: str) -> str:
