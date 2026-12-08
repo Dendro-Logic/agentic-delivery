@@ -13,7 +13,7 @@ Three properties keep memory current over time:
 - **Relevancy decay** lets old working logs fade naturally so stale context stops crowding out current truth.
 - **Pinned ADRs and explicit superseding** keep firm architectural decisions authoritative until deliberately replaced with a pointer to the newer record.
 
-A SessionStart hook hands every session the project overview, recent work and a resumption card (goal, rulings, where it left off), so long-running work survives compaction and restarts. The brain service and these two hooks are not shipped in this repository. The runnable Level 3 pieces start in section 2. [Chapter 00](00-overview.md#the-brain-underneath) explains why the brain is the base of my own setup rather than an add-on for scale.
+A SessionStart hook hands every session the project overview, recent work and a resumption card (goal, rulings, where it left off), so long-running work survives compaction and restarts. The brain service and these two hooks are not shipped in this repository. The runnable Level 3 pieces are in section 2. [Chapter 00](00-overview.md#the-brain-underneath) explains why the brain is the base of my own setup rather than an add-on for scale.
 
 Related articles:
 - [Grounding Packs: deterministic context for agents](https://dendro-logic.com/engineering/grounding-packs-deterministic-context-for-agents-what-they-do-not-know-to-look-for-2/)
@@ -37,6 +37,8 @@ At higher throughput, separate planning from execution (`level-3-parallel-scale/
 - **The Drawing Office (read-only frontier planner)** reads the Grounding Pack, falsifies assumptions, and writes the unit blueprint plus failing acceptance tests.
 - **The Yard (parallel headless builders)** executes each unit in an isolated git worktree without permission to modify the acceptance tests, routed to the cheapest model tier that can safely deliver it (local model for bounded pure logic, frontier model for complex surfaces).
 - **Human risk gates** stay fixed on three moments: answering business questions, approving high-risk changes (billing, permissions, security, migrations), and flipping customer release flags.
+
+The Yard dispatcher is also a private, self-hosted service and is not shipped in this repository. `parallel-fanout-blueprint.md` is a short overview of how the pieces fit together.
 
 Related articles:
 - [The Drawing Office and the Yard](https://dendro-logic.com/engineering/the-drawing-office-and-the-yard-model-routing-headless-agents-and-the-handoffs-between/)

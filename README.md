@@ -10,7 +10,7 @@ Experienced engineers are right to be sceptical of AI coding tools: vanilla sess
 
 In my own work all of it sits on a specialised brain: repo maps, integration contracts, a glossary, freshness checks, and the decisions and gotchas captured as each session runs. Every session searches it first, which is what makes long-running tasks and deep work in established codebases possible. The skills here run without one. The brain is a private, self-hosted service and is not in this repository. See [The brain underneath](handbook/00-overview.md#the-brain-underneath).
 
-This repository packages that setup into **three depths of adoption** so a team can adopt Level 1 in an hour without buying into Level 3 orchestration on day one:
+This repository packages the rules, checks and skills into **three depths of adoption** so a team can adopt Level 1 in an hour without buying into Level 3 orchestration on day one:
 
 | Level | Adopt in | What is runnable out of the box | Directory |
 |---|---|---|---|
@@ -18,7 +18,7 @@ This repository packages that setup into **three depths of adoption** so a team 
 | **Level 2: Gated build & hardening** | 1 day | Four tested skills (`refine-unit`, `do-it-right`, `shakedown`, `vetted-doc`) with `routing-eval.jsonl` trigger tests, Claude Code plugin marketplace support, and a drift-checking installer (`install.py`) | [`level-2-build-and-hardening/`](level-2-build-and-hardening/README.md) |
 | **Level 3: Parallel scale & memory** | Multi-agent / team scale | Runnable conflict-free per-unit ledger scripts, capabilities index, CI layout guard, and fail-open Stop hook, plus a short architecture overview of how the Team Brain and the Drawing Office / Yard planner-builder split fit on top | [`level-3-parallel-scale/`](level-3-parallel-scale/README.md) |
 
-> **What is runnable code vs blueprint:** Everything in Level 1, Level 2, and the Level 3 ledger scripts and Stop hook runs directly on your machine and in CI. The Team Brain (a cross-repo MCP memory server) and the Yard dispatcher are private, self-hosted services and are not in this repository. [`parallel-fanout-blueprint.md`](level-3-parallel-scale/architecture/parallel-fanout-blueprint.md) is a short overview of how they fit together, and the engineering write-ups linked from [The brain underneath](handbook/00-overview.md#the-brain-underneath) describe the brain's design.
+> **What is runnable and what is private:** Everything in Level 1, Level 2, and the Level 3 ledger scripts and Stop hook runs directly on your machine and in CI. The Team Brain (a cross-repo MCP memory server) and the Yard dispatcher are private, self-hosted services and are not in this repository. [`parallel-fanout-blueprint.md`](level-3-parallel-scale/architecture/parallel-fanout-blueprint.md) is a short overview of how they fit together, and the engineering write-ups linked from [The brain underneath](handbook/00-overview.md#the-brain-underneath) describe the brain's design.
 
 ## Quickstart
 
