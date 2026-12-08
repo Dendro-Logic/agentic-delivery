@@ -81,6 +81,6 @@ Return one structured refinement brief containing:
 
 ## Tools used
 
-- Optional team brain / grounding-pack MCP tool (fails cleanly to explicit repo grounding when absent).
+- Team brain / grounding-pack MCP tool: optional, and the biggest single gain in an established codebase (fails cleanly to explicit repo grounding when absent).
 - Local repository search and file read tools to falsify claims against code.
 - File write tools only after explicit human approval.

@@ -6,7 +6,7 @@ Adopt this layer once Level 1 rules and gates are in place. It turns ad-hoc prom
 
 | Skill | Job | Where it sits |
 |---|---|---|
-| `refine-unit` | Ground an epic in repo/brain reality and slice it into vertical, PR-sized units with complexity, model-tier routing, and predicted blast radius | Before building |
+| `refine-unit` | Ground an epic in repo/brain reality and break it into whole vertical features, one pull request each, with complexity, model-tier routing, and predicted blast radius | Before building |
 | `do-it-right` | Four-phase build loop: plan and vet, TDD + `prove-red`, deterministic gates + independent second-context review, and live browser verification | During building |
 | `shakedown` | Six-phase adversarial hardening campaign across 8 dimensions, hunting `THEATRE`, `DEAD`, `DOUBLE`, and `RE-BUILT` agent code | Hardening existing surfaces |
 | `vetted-doc` | Claim-by-claim verification table + independent check + superseding stale sources in place before sending external docs | Release notes, proposals, decisions |

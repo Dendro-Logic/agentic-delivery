@@ -100,6 +100,6 @@ End every completed unit with a structured evidence summary:
 ## Tools used
 
 - Local git, test runner, type-checker, linter, and Level 1 Node gates (`comment-gate.mjs`, `diff-budget.mjs`, `prove-red.mjs`).
-- Optional team brain / grounding-pack tool during Phase 1.
+- Team brain / grounding-pack tool during Phase 1: optional, and the biggest single gain for long-running work in an established codebase (handbook 00, "The brain underneath").
 - Independent subagent or external-model review API during Phase 3.
 - Real browser tool against the deployed environment during Phase 4.
