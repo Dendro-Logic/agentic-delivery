@@ -31,7 +31,8 @@ No document clears this gate until:
    primary-source citation and verdict.
 2. Every claim is verified against the strongest available source (live config >
    merged git history > current decision records > recipient's recent messages >
-   session recall, which is a lead only and never proof).
+   session recall > another document in the same set > relayed summaries, the
+   last three being leads only and never proof).
 3. The document is rewritten in the sender's voice for its reader, with no
    number or claim changed, and the vet table records a dated
    `VOICE CHECK: PASS` line naming the voice guide and reader card read.
@@ -58,18 +59,41 @@ the document. Re-saving the vet table without a re-check is faking the gate.
    `<doc>-vet.md` using the table format below. Claim kinds: `shipped`, `live`,
    `number`, `quote`, `open`, `how-to`, `plan`. Every sentence a reader could
    act on is a claim.
+   - **Set mode**, for documents that leave together (a pack of sheets, a
+     release note and its FAQ): keep one claim register for the set,
+     `<set>-register.md`, with one row per fact listing every document and
+     wording it appears in. Assign facts to vetters, never whole documents, so
+     each fact is proved once. Each document still keeps its own `<doc>-vet.md`
+     listing the register rows it uses and holding its own check lines, so the
+     send gate reads it as before. Two documents stating one fact differently is
+     a finding against the documents, not a conflict between vetters. In two
+     passes over one set, assigning by document had 72 facts vetted two to four
+     times and 24 came back with conflicting verdicts or values. Assigning by
+     fact, none was vetted twice.
+   - **Derived numbers** (a count, rate or range): write the definition once in
+     a shared-facts section of the register (scope, time window, filter or
+     detector, denominator) and derive it once. A copy that differs fails
+     unless it states its own definition.
 4. **Prove each claim** - stronger sources beat weaker ones when they disagree:
    live system read-only (config, flag state, deployed version, never client
    content), then merged code and its history, then decision records (check
    their status is current), then the person's own messages (quote the id or
-   date), then memory and session recall (a lead only).
+   date), then memory and session recall, then another document in the same
+   set or its claim list, then relayed summaries written while drafting. A
+   document or its claim list is never evidence for itself.
    - `open`: prove it is still undecided (not built, not answered, not closed).
      If it was asked before, say so.
    - `live`: name the environment and audience, verified from flag/release state
      rather than "it merged".
    - `how-to`: confirm the data, flag, and route actually work for that user.
    - `number`: trace it to the code or record that holds it, including what it
-     scales with.
+     scales with. For a derived number, a real record behind it is not enough:
+     write its definition as step 3 says, because two checkers tracing real
+     records with different filters get different answers.
+   - condensed from another document (a summary, a sheet, a TLDR): split the
+     check. One check asks whether it says what its source says, qualifiers
+     included. Another asks whether the source is true. A dropped qualifier, a
+     misquote or an inference the source does not make is a FAIL.
    - `accounts / third parties / decisions / tickets / people / status`: code
      only shows configuration, so it cannot prove "X has no account" or "nobody
      has started Y". Search team memory and the tracker first, look for an
@@ -91,20 +115,39 @@ the document. Re-saving the vet table without a re-check is faking the gate.
    wrong, stale, unproven or already settled with the exact fix, and confirms
    the draft reads as the sender to that reader and the voice edit changed no
    number or claim. Self-review is not the gate: the writer always believes
-   their own carry-forwards.
+   their own carry-forwards. Before it starts, the checker confirms every file
+   it was handed exists on disk and reads a frozen copy of any shared data
+   file, never re-running the script that writes one, because a re-run
+   mid-check changes what another checker reads. Tell it which sources it can
+   reach and give it at least the access the first vetter had. A claim left
+   UNPROVEN only for lack of access says so in its verdict. When an edit after
+   the check only fixes lines the check flagged and adds no claim, re-check
+   just the diff against the signed vet table. The checker, not the writer,
+   confirms no new claim came in and logs `INDEPENDENT CHECK: PASS <date> <who>
+   diff re-check`. The gate cannot tell the two apart, so this rests on the
+   checker. A new claim means the full re-check.
 7. **Fix the document and supersede stale sources** - delete anything unproven,
    move settled questions into an "already answered" note or drop them, and
    mark stale source records
    `SUPERSEDED <YYYY-MM-DD> by <newer source>: <what is true now>` in place,
    keeping the old text and setting the record's status to decided or
-   superseded where it has one. A document already sent gets a correction note to the
-   recipient instead. Any edit re-triggers steps 5 and 6.
+   superseded where it has one. A document already sent gets a correction note
+   to the recipient instead. Any edit re-triggers steps 5 and 6 (a diff
+   re-check is enough when no claim is added, see step 6).
 8. **Reader pass** - check for unexplained internal terms, a "we" that excludes
    the reader, lines that only make sense to the builder, or confidential data
-   that should not leave the team. Any change goes back through steps 5 and 6.
+   that should not leave the team. Any change goes back through steps 5 and 6
+   (a diff re-check is enough when no claim is added). Do it per document, as each will travel on its own: "this folder's
+   documents" only reads as a leak once a sheet is read alone. For a set, write
+   each set-wide rule as a grep over every document and record the command and
+   its result in the register.
 9. **Render and inspect** - if exporting to PDF/HTML/DOCX, render every page and
    visually inspect for empty pages, stranded headings and dropped sections.
-   Keep the source and its vet table beside the export with the same stem. For a
+   Keep the source and its vet table beside the export with the same stem. For
+   fixed pages, check mechanically first: measure the gap between the last
+   element and the footer on every page (content can run into the footer while
+   the page count stays right) and compare the export's words with the
+   source's. Then look for what a measure cannot see. For a
    web page, screenshot it at phone width (412px) and at desktop width and read
    every screenshot, with each diagram, chart and image in its own screenshot.
    Text must be legible against its fill, labels must be whole, and no chart
@@ -136,11 +179,14 @@ Plus a one-paragraph handoff summary stating how many claims were checked, what
 was removed or corrected, and any unproven items requiring a human call. Never
 describe a document as checked unless steps 4, 5 and 6 ran. Each vet table
 belongs to one document. A shared `vet.md` for a folder of documents
-does not pass the gate.
+does not pass the gate. In set mode, `<set>-register.md` sits beside the
+per-document vet tables, never in place of them.
 
 ## Anti-patterns
 
 - Relying on session memory or a previous draft's open-questions list as proof.
+- Treating another document in the set as proof rather than a lead.
+- Assigning whole documents to vetters when the documents share facts.
 - Proving accounts, tickets or status from code alone.
 - Letting the same agent context that drafted the document sign off the independent check.
 - Passing the facts while the document reads stiff to its reader.
@@ -154,3 +200,11 @@ does not pass the gate.
 - The sender's voice guide and reader profile cards for the voice pass.
 - A renderer or browser for page and phone-width screenshots.
 - Fresh subagent or external model review for the independent check.
+
+## Credits
+
+Set mode, derived-number definitions, the two lowest source ranks, the split
+check for condensed documents, the mechanical render checks, the diff re-check,
+the per-document reader pass and the checker's file, frozen-data and access
+rules came from Cyrille's review of two vetting passes over one set of
+documents (14 Dec 2026).
